@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import FretboardPlayer from './FretboardPlayer'
+import SongArrangementEditor from './SongArrangementEditor'
 import './SongDetail.css'
 
 const difficultyLabels = {
@@ -44,8 +45,10 @@ export default function SongDetail({ song, onBack }) {
   const [chords, setChords] = useState([])
   const [tabs, setTabs] = useState([])
   const [chordShapes, setChordShapes] = useState([])
+  const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -59,18 +62,30 @@ export default function SongDetail({ song, onBack }) {
       setChordShapes([])
 
       try {
-        const { data: sectionData, error: sectionError } = await supabase
-          .from('song_sections')
-          .select('*')
-          .eq('song_id', song.id)
-          .order('position', { ascending: true })
+        const [
+          { data: authData, error: authError },
+          { data: sectionData, error: sectionError },
+        ] = await Promise.all([
+          supabase.auth.getUser(),
+          supabase
+            .from('song_sections')
+            .select('*')
+            .eq('song_id', song.id)
+            .order('position', { ascending: true }),
+        ])
 
+        if (authError) throw authError
         if (sectionError) throw sectionError
 
+        const currentUser = authData?.user || null
         const loadedSections = sectionData || []
 
+        if (cancelled) return
+
+        setUser(currentUser)
+
         if (loadedSections.length === 0) {
-          if (!cancelled) setSections([])
+          setSections([])
           return
         }
 
@@ -97,6 +112,7 @@ export default function SongDetail({ song, onBack }) {
         if (tabError) throw tabError
 
         const loadedChords = chordData || []
+
         const chordNames = [
           ...new Set(
             loadedChords
@@ -143,7 +159,7 @@ export default function SongDetail({ song, onBack }) {
     return () => {
       cancelled = true
     }
-  }, [song.id, song.tuning])
+  }, [song.id, song.tuning, refreshKey])
 
   const getSectionChords = sectionId =>
     chords
@@ -168,6 +184,8 @@ export default function SongDetail({ song, onBack }) {
 
         return sortByPosition(a, b)
       })
+
+  const isOwner = Boolean(user && song.owner_id === user.id)
 
   return (
     <div className="song-detail">
@@ -239,6 +257,16 @@ export default function SongDetail({ song, onBack }) {
         </section>
       )}
 
+      {isOwner && (
+        <SongArrangementEditor
+          song={song}
+          sections={sections}
+          onSaved={() => {
+            setRefreshKey(previous => previous + 1)
+          }}
+        />
+      )}
+
       <div className="song-detail-section-heading">
         <div>
           <span className="song-detail-eyebrow">SONG STRUCTURE</span>
@@ -266,7 +294,8 @@ export default function SongDetail({ song, onBack }) {
           <h3>Struktur lagu belum tersedia</h3>
           <p>
             Lagu ini belum memiliki bagian, chord, atau tablature.
-            Data dapat ditambahkan pada tahap pengelolaan aransemen lagu.
+            Data dapat ditambahkan melalui editor struktur lagu jika kamu
+            merupakan pemilik lagu.
           </p>
         </div>
       ) : (

@@ -1,0 +1,276 @@
+
+.arrangement-editor {
+  margin: 28px 0;
+  padding: 22px;
+  border: 1px solid rgba(105, 201, 170, .2);
+  border-radius: 15px;
+  background: #151d20;
+  color: #e8efeb;
+}
+
+.arrangement-editor-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.arrangement-editor-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(105, 201, 170, .12);
+  color: #69c9aa;
+  flex-shrink: 0;
+}
+
+.arrangement-editor-eyebrow {
+  color: #69c9aa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.arrangement-editor-heading h2 {
+  margin: 4px 0;
+  font-size: 19px;
+}
+
+.arrangement-editor-heading p {
+  margin: 0;
+  color: #91a19a;
+  font-size: 12px;
+}
+
+.arrangement-editor-list {
+  margin-bottom: 22px;
+}
+
+.arrangement-editor-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.arrangement-editor-list-heading span {
+  color: #91a19a;
+  font-size: 12px;
+}
+
+.arrangement-editor-empty {
+  padding: 18px;
+  border: 1px dashed rgba(145, 161, 154, .3);
+  border-radius: 9px;
+  color: #91a19a;
+  font-size: 13px;
+  text-align: center;
+}
+
+.arrangement-editor-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(145, 161, 154, .13);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .025);
+}
+
+.arrangement-editor-number {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(105, 201, 170, .1);
+  color: #69c9aa;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.arrangement-editor-item-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.arrangement-editor-item-info strong {
+  font-size: 13px;
+}
+
+.arrangement-editor-item-info span {
+  color: #91a19a;
+  font-size: 11px;
+}
+
+.arrangement-editor-item-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.arrangement-editor-item-actions button,
+.arrangement-editor-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid rgba(145, 161, 154, .2);
+  border-radius: 7px;
+  background: transparent;
+  color: #b7c5bf;
+  cursor: pointer;
+}
+
+.arrangement-editor-item-actions button:hover,
+.arrangement-editor-cancel:hover {
+  border-color: #69c9aa;
+  color: #69c9aa;
+}
+
+.arrangement-editor-item-actions button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.arrangement-editor-form {
+  padding-top: 20px;
+  border-top: 1px solid rgba(145, 161, 154, .15);
+}
+
+.arrangement-editor-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.arrangement-editor-form-heading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.arrangement-editor-cancel {
+  font-size: 11px;
+}
+
+.arrangement-editor-fields {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr .65fr;
+  gap: 12px;
+}
+
+.arrangement-editor-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 13px;
+  color: #b7c5bf;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.arrangement-editor-form input,
+.arrangement-editor-form select,
+.arrangement-editor-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid rgba(145, 161, 154, .25);
+  border-radius: 8px;
+  outline: none;
+  background: #101719;
+  color: #e8efeb;
+  font: inherit;
+  font-size: 13px;
+}
+
+.arrangement-editor-form input:focus,
+.arrangement-editor-form select:focus,
+.arrangement-editor-form textarea:focus {
+  border-color: #69c9aa;
+}
+
+.arrangement-editor-form textarea {
+  resize: vertical;
+}
+
+.arrangement-editor-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #69c9aa;
+  color: #10251f;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.arrangement-editor-save:hover {
+  background: #82ddbd;
+}
+
+.arrangement-editor-save:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.arrangement-editor-message {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.arrangement-editor-message.error {
+  background: rgba(220, 80, 80, .1);
+  color: #ff9999;
+}
+
+.arrangement-editor-message.success {
+  background: rgba(105, 201, 170, .1);
+  color: #69c9aa;
+}
+
+.arrangement-spin {
+  animation: arrangement-spin 1s linear infinite;
+}
+
+@keyframes arrangement-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .arrangement-editor {
+    padding: 16px;
+  }
+
+  .arrangement-editor-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .arrangement-editor-item {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .arrangement-editor-item-actions {
+    gap: 3px;
+  }
+}
