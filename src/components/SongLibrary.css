@@ -870,3 +870,17 @@
     flex-direction: column;
   }
 }
+.song-detail-open-button {
+  padding: 6px 10px;
+  border: 1px solid rgba(105, 201, 170, 0.35);
+  border-radius: 7px;
+  background: rgba(105, 201, 170, 0.08);
+  color: #69c9aa;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.song-detail-open-button:hover {
+  background: rgba(105, 201, 170, 0.17);
+}

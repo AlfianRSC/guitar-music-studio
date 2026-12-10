@@ -1,27 +1,11 @@
-
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Search,
-  Plus,
-  Music2,
-  Guitar,
-  Clock3,
-  Trash2,
-  Pencil,
-  X,
-  RefreshCw,
-  Globe,
-  Lock,
-  BookOpen,
-  Layers,
-  AudioWaveform,
-  ChevronDown,
-  ChevronUp,
-  PlayCircle,
-  GraduationCap,
-  ListMusic,
+  Search, Plus, Music2, Guitar, Clock3, Trash2, Pencil, X,
+  RefreshCw, Globe, Lock, BookOpen, Layers, AudioWaveform,
+  ChevronDown, ChevronUp, GraduationCap,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import SongDetail from './SongDetail'
 import './SongLibrary.css'
 
 const emptyForm = {
@@ -50,12 +34,10 @@ const categories = [
   { id: 'materials', label: 'Materi Belajar', icon: BookOpen },
 ]
 
-const getText = (value, fallback = '-') => {
-  if (value === null || value === undefined || value === '') return fallback
-  return String(value)
-}
+const getText = (value, fallback = '-') =>
+  value === null || value === undefined || value === '' ? fallback : String(value)
 
-const formatDate = (value) => {
+const formatDate = value => {
   if (!value) return '-'
   return new Date(value).toLocaleDateString('id-ID', {
     day: 'numeric',
@@ -64,7 +46,7 @@ const formatDate = (value) => {
   })
 }
 
-const formatJsonList = (value) => {
+const formatJsonList = value => {
   if (Array.isArray(value)) return value
   if (typeof value === 'string') {
     try {
@@ -77,9 +59,8 @@ const formatJsonList = (value) => {
   return []
 }
 
-const getChordPositions = (chord) => {
-  const positions = formatJsonList(chord.positions)
-  return positions.map((position) => {
+const getChordPositions = chord =>
+  formatJsonList(chord.positions).map(position => {
     if (typeof position === 'number') return position
     if (typeof position === 'string') return Number(position)
     if (position && typeof position === 'object') {
@@ -87,7 +68,6 @@ const getChordPositions = (chord) => {
     }
     return -1
   })
-}
 
 function ChordDiagram({ chord }) {
   const positions = getChordPositions(chord)
@@ -141,14 +121,8 @@ function ChordDiagram({ chord }) {
 
             if (isMuted) {
               return (
-                <text
-                  key={`marker-${index}`}
-                  x={x}
-                  y="15"
-                  textAnchor="middle"
-                  fill="currentColor"
-                  fontSize="12"
-                >
+                <text key={`marker-${index}`} x={x} y="15"
+                  textAnchor="middle" fill="currentColor" fontSize="12">
                   ×
                 </text>
               )
@@ -156,15 +130,8 @@ function ChordDiagram({ chord }) {
 
             if (isOpen) {
               return (
-                <circle
-                  key={`marker-${index}`}
-                  cx={x}
-                  cy="12"
-                  r="4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
+                <circle key={`marker-${index}`} cx={x} cy="12" r="4"
+                  fill="none" stroke="currentColor" strokeWidth="1.5" />
               )
             }
 
@@ -174,14 +141,8 @@ function ChordDiagram({ chord }) {
               <g key={`marker-${index}`}>
                 <circle cx={x} cy={y} r="7" fill="#69c9aa" />
                 {finger !== undefined && finger !== null && (
-                  <text
-                    x={x}
-                    y={y + 3}
-                    textAnchor="middle"
-                    fontSize="8"
-                    fill="#10251f"
-                    fontWeight="bold"
-                  >
+                  <text x={x} y={y + 3} textAnchor="middle"
+                    fontSize="8" fill="#10251f" fontWeight="bold">
                     {String(finger)}
                   </text>
                 )}
@@ -217,6 +178,7 @@ export default function SongLibrary() {
   const [materials, setMaterials] = useState([])
 
   const [user, setUser] = useState(null)
+  const [selectedSong, setSelectedSong] = useState(null)
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
@@ -337,10 +299,7 @@ export default function SongLibrary() {
 
     return scales.filter(scale => {
       const searchable = [
-        scale.name,
-        scale.category,
-        scale.root_note,
-        scale.description,
+        scale.name, scale.category, scale.root_note, scale.description,
       ].map(value => getText(value, '').toLowerCase())
 
       return !keyword || searchable.some(value => value.includes(keyword))
@@ -352,11 +311,8 @@ export default function SongLibrary() {
 
     return progressions.filter(progression => {
       const searchable = [
-        progression.title,
-        progression.category,
-        progression.musical_key,
-        progression.mood,
-        progression.description,
+        progression.title, progression.category, progression.musical_key,
+        progression.mood, progression.description,
       ].map(value => getText(value, '').toLowerCase())
 
       return !keyword || searchable.some(value => value.includes(keyword))
@@ -368,11 +324,8 @@ export default function SongLibrary() {
 
     return materials.filter(material => {
       const searchable = [
-        material.title,
-        material.category,
-        material.level,
-        material.summary,
-        material.content,
+        material.title, material.category, material.level,
+        material.summary, material.content,
       ].map(value => getText(value, '').toLowerCase())
 
       return !keyword || searchable.some(value => value.includes(keyword))
@@ -385,7 +338,7 @@ export default function SongLibrary() {
     setShowForm(true)
   }
 
-  const openEditForm = (song) => {
+  const openEditForm = song => {
     setEditingSong(song)
     setForm({
       title: song.title || '',
@@ -408,13 +361,10 @@ export default function SongLibrary() {
   }
 
   const updateField = (field, value) => {
-    setForm(previous => ({
-      ...previous,
-      [field]: value,
-    }))
+    setForm(previous => ({ ...previous, [field]: value }))
   }
 
-  const saveSong = async (event) => {
+  const saveSong = async event => {
     event.preventDefault()
 
     if (!form.title.trim()) {
@@ -453,12 +403,10 @@ export default function SongLibrary() {
           .eq('id', editingSong.id)
           .eq('owner_id', user.id)
       } else {
-        result = await supabase
-          .from('songs')
-          .insert({
-            ...payload,
-            owner_id: user.id,
-          })
+        result = await supabase.from('songs').insert({
+          ...payload,
+          owner_id: user.id,
+        })
       }
 
       if (result.error) throw result.error
@@ -473,7 +421,7 @@ export default function SongLibrary() {
     }
   }
 
-  const deleteSong = async (song) => {
+  const deleteSong = async song => {
     const confirmed = window.confirm(
       `Hapus lagu "${song.title}"? Bagian lagu, chord, dan tab yang terkait juga akan terhapus.`
     )
@@ -489,6 +437,7 @@ export default function SongLibrary() {
 
       if (deleteError) throw deleteError
 
+      if (selectedSong?.id === song.id) setSelectedSong(null)
       await loadLibrary()
     } catch (err) {
       console.error('Gagal menghapus lagu:', err)
@@ -496,74 +445,53 @@ export default function SongLibrary() {
     }
   }
 
-  const toggleExpanded = (id) => {
+  const toggleExpanded = id => {
     setExpandedItem(previous => previous === id ? null : id)
   }
 
-  const getProgressionItems = (progressionId) => {
-    return progressionChords
+  const getProgressionItems = progressionId =>
+    progressionChords
       .filter(item => item.progression_id === progressionId)
       .sort((a, b) => Number(a.position) - Number(b.position))
-  }
 
-  const getScalePatterns = (scaleId) => {
-    return scalePatterns
+  const getScalePatterns = scaleId =>
+    scalePatterns
       .filter(pattern => pattern.scale_id === scaleId)
       .sort((a, b) => Number(a.sequence_order) - Number(b.sequence_order))
-  }
 
-  const getCategoryCount = (category) => {
-    const counts = {
-      songs: songs.length,
-      chords: chords.length,
-      scales: scales.length,
-      progressions: progressions.length,
-      materials: materials.length,
-    }
+  const getCategoryCount = category => ({
+    songs: songs.length,
+    chords: chords.length,
+    scales: scales.length,
+    progressions: progressions.length,
+    materials: materials.length,
+  }[category] || 0)
 
-    return counts[category] || 0
-  }
-
-  const getCurrentCount = () => {
-    const counts = {
-      songs: filteredSongs.length,
-      chords: filteredChords.length,
-      scales: filteredScales.length,
-      progressions: filteredProgressions.length,
-      materials: filteredMaterials.length,
-    }
-
-    return counts[activeCategory] || 0
-  }
+  const getCurrentCount = () => ({
+    songs: filteredSongs.length,
+    chords: filteredChords.length,
+    scales: filteredScales.length,
+    progressions: filteredProgressions.length,
+    materials: filteredMaterials.length,
+  }[activeCategory] || 0)
 
   const renderSongs = () => (
     <>
       <div className="song-filters">
-        <button
-          className={filter === 'all' ? 'active' : ''}
-          onClick={() => setFilter('all')}
-        >
+        <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
           Semua Lagu
         </button>
-        <button
-          className={filter === 'public' ? 'active' : ''}
-          onClick={() => setFilter('public')}
-        >
+        <button className={filter === 'public' ? 'active' : ''} onClick={() => setFilter('public')}>
           <Globe size={14} /> Katalog Publik
         </button>
-        <button
-          className={filter === 'private' ? 'active' : ''}
-          onClick={() => setFilter('private')}
-        >
+        <button className={filter === 'private' ? 'active' : ''} onClick={() => setFilter('private')}>
           <Lock size={14} /> Koleksi Saya
         </button>
       </div>
 
       {filteredSongs.length === 0 ? (
         <div className="song-library-empty">
-          <div className="song-empty-icon">
-            <Guitar size={30} />
-          </div>
+          <div className="song-empty-icon"><Guitar size={30} /></div>
           <h3>{search ? 'Lagu tidak ditemukan' : 'Belum ada lagu'}</h3>
           <p>
             {search
@@ -584,9 +512,7 @@ export default function SongLibrary() {
             return (
               <article className="song-card" key={song.id}>
                 <div className="song-card-art">
-                  <div className="song-card-art-icon">
-                    <Music2 size={34} />
-                  </div>
+                  <div className="song-card-art-icon"><Music2 size={34} /></div>
                   <span className="song-card-source">
                     {song.source_type === 'catalog' ? 'KATALOG' : 'MANUAL'}
                   </span>
@@ -598,16 +524,11 @@ export default function SongLibrary() {
                       <h3>{song.title}</h3>
                       <p>{song.artist}</p>
                     </div>
-
                     <span
-                      className={`song-visibility ${
-                        song.visibility === 'public' ? 'public' : 'private'
-                      }`}
+                      className={`song-visibility ${song.visibility === 'public' ? 'public' : 'private'}`}
                       title={song.visibility === 'public' ? 'Publik' : 'Pribadi'}
                     >
-                      {song.visibility === 'public'
-                        ? <Globe size={15} />
-                        : <Lock size={15} />}
+                      {song.visibility === 'public' ? <Globe size={15} /> : <Lock size={15} />}
                     </span>
                   </div>
 
@@ -627,24 +548,36 @@ export default function SongLibrary() {
                       {formatDate(song.created_at)}
                     </span>
 
-                    {isOwner && (
-                      <div className="song-card-actions">
-                        <button
-                          onClick={() => openEditForm(song)}
-                          title="Edit lagu"
-                          aria-label="Edit lagu"
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          onClick={() => deleteSong(song)}
-                          title="Hapus lagu"
-                          aria-label="Hapus lagu"
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </div>
-                    )}
+                    <div className="song-card-actions">
+                     <button
+  className="song-detail-open-button"
+  style={{
+    padding: '6px 10px',
+    border: '1px solid rgba(105,201,170,.35)',
+    borderRadius: '7px',
+    background: 'rgba(105,201,170,.08)',
+    color: '#69c9aa',
+    fontSize: '11px',
+    fontWeight: 700,
+    cursor: 'pointer',
+  }}
+  onClick={() => setSelectedSong(song)}
+  title="Lihat detail lagu"
+>
+  Lihat Detail
+</button>
+
+                      {isOwner && (
+                        <>
+                          <button onClick={() => openEditForm(song)} title="Edit lagu" aria-label="Edit lagu">
+                            <Pencil size={15} />
+                          </button>
+                          <button onClick={() => deleteSong(song)} title="Hapus lagu" aria-label="Hapus lagu">
+                            <Trash2 size={15} />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -686,11 +619,7 @@ export default function SongLibrary() {
       <div className="song-library-empty">
         <div className="song-empty-icon"><AudioWaveform size={30} /></div>
         <h3>{search ? 'Tangga nada tidak ditemukan' : 'Belum ada tangga nada'}</h3>
-        <p>
-          {search
-            ? 'Coba kata kunci lain.'
-            : 'Data tangga nada akan ditampilkan di sini.'}
-        </p>
+        <p>{search ? 'Coba kata kunci lain.' : 'Data tangga nada akan ditampilkan di sini.'}</p>
       </div>
     ) : (
       <div className="library-content-grid">
@@ -724,18 +653,13 @@ export default function SongLibrary() {
                   <div className="library-intervals">
                     <span>Interval</span>
                     <div>
-                      {intervals.map((interval, index) => (
-                        <span key={index}>{String(interval)}</span>
-                      ))}
+                      {intervals.map((interval, index) => <span key={index}>{String(interval)}</span>)}
                     </div>
                   </div>
                 )}
 
                 {patterns.length > 0 && (
-                  <button
-                    className="library-expand-button"
-                    onClick={() => toggleExpanded(scale.id)}
-                  >
+                  <button className="library-expand-button" onClick={() => toggleExpanded(scale.id)}>
                     {isExpanded ? 'Tutup pola gitar' : `Lihat pola gitar (${patterns.length})`}
                     {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </button>
@@ -766,11 +690,7 @@ export default function SongLibrary() {
       <div className="song-library-empty">
         <div className="song-empty-icon"><Layers size={30} /></div>
         <h3>{search ? 'Progresi tidak ditemukan' : 'Belum ada progresi chord'}</h3>
-        <p>
-          {search
-            ? 'Coba kata kunci lain.'
-            : 'Data progresi chord akan ditampilkan di sini.'}
-        </p>
+        <p>{search ? 'Coba kata kunci lain.' : 'Data progresi chord akan ditampilkan di sini.'}</p>
       </div>
     ) : (
       <div className="library-content-grid">
@@ -798,23 +718,16 @@ export default function SongLibrary() {
                   {progression.visibility && <span>{progression.visibility === 'public' ? 'Publik' : 'Pribadi'}</span>}
                 </div>
 
-                {progression.description && (
-                  <p className="library-description">{progression.description}</p>
-                )}
+                {progression.description && <p className="library-description">{progression.description}</p>}
 
                 <div className="library-progression-preview">
                   {items.length > 0
-                    ? items.map(item => (
-                      <span key={item.id}>{getText(item.chord_name)}</span>
-                    ))
+                    ? items.map(item => <span key={item.id}>{getText(item.chord_name)}</span>)
                     : <span>Detail chord belum tersedia</span>}
                 </div>
 
                 {items.length > 0 && (
-                  <button
-                    className="library-expand-button"
-                    onClick={() => toggleExpanded(progression.id)}
-                  >
+                  <button className="library-expand-button" onClick={() => toggleExpanded(progression.id)}>
                     {isExpanded ? 'Tutup detail progresi' : 'Lihat detail progresi'}
                     {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </button>
@@ -845,11 +758,7 @@ export default function SongLibrary() {
       <div className="song-library-empty">
         <div className="song-empty-icon"><BookOpen size={30} /></div>
         <h3>{search ? 'Materi tidak ditemukan' : 'Belum ada materi belajar'}</h3>
-        <p>
-          {search
-            ? 'Coba kata kunci lainnya.'
-            : 'Materi belajar akan ditampilkan di sini.'}
-        </p>
+        <p>{search ? 'Coba kata kunci lainnya.' : 'Materi belajar akan ditampilkan di sini.'}</p>
       </div>
     ) : (
       <div className="library-content-grid">
@@ -865,36 +774,24 @@ export default function SongLibrary() {
                     <h3>{material.title}</h3>
                     <p>{getText(material.category, 'Materi gitar')}</p>
                   </div>
-                  <span className="library-level">
-                    {getText(material.level, 'Umum')}
-                  </span>
+                  <span className="library-level">{getText(material.level, 'Umum')}</span>
                 </div>
 
                 <div className="library-card-meta">
-                  {material.estimated_minutes && (
-                    <span>{material.estimated_minutes} menit belajar</span>
-                  )}
-                  {material.visibility && (
-                    <span>{material.visibility === 'public' ? 'Publik' : 'Pribadi'}</span>
-                  )}
+                  {material.estimated_minutes && <span>{material.estimated_minutes} menit belajar</span>}
+                  {material.visibility && <span>{material.visibility === 'public' ? 'Publik' : 'Pribadi'}</span>}
                 </div>
 
                 {material.summary && <p className="library-description">{material.summary}</p>}
 
                 {material.content && (
                   <>
-                    <button
-                      className="library-expand-button"
-                      onClick={() => toggleExpanded(material.id)}
-                    >
+                    <button className="library-expand-button" onClick={() => toggleExpanded(material.id)}>
                       {isExpanded ? 'Tutup materi' : 'Baca materi'}
                       {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </button>
-
                     {isExpanded && (
-                      <div className="library-material-content">
-                        {material.content}
-                      </div>
+                      <div className="library-material-content">{material.content}</div>
                     )}
                   </>
                 )}
@@ -932,6 +829,15 @@ export default function SongLibrary() {
       description: 'Tingkatkan kemampuan gitar melalui materi pembelajaran.',
       search: 'Cari judul atau isi materi...',
     },
+  }
+
+  if (selectedSong) {
+    return (
+      <SongDetail
+        song={selectedSong}
+        onBack={() => setSelectedSong(null)}
+      />
+    )
   }
 
   const currentCategory = categoryTitles[activeCategory]
@@ -1036,10 +942,7 @@ export default function SongLibrary() {
 
       {showForm && (
         <div className="song-modal-overlay" onClick={closeForm}>
-          <div
-            className="song-modal"
-            onClick={event => event.stopPropagation()}
-          >
+          <div className="song-modal" onClick={event => event.stopPropagation()}>
             <div className="song-modal-header">
               <div>
                 <span className="eyebrow muted">SONG INFORMATION</span>
@@ -1098,10 +1001,7 @@ export default function SongLibrary() {
 
               <label>
                 Tuning Gitar
-                <select
-                  value={form.tuning}
-                  onChange={event => updateField('tuning', event.target.value)}
-                >
+                <select value={form.tuning} onChange={event => updateField('tuning', event.target.value)}>
                   <option value="Standard">Standard (E A D G B E)</option>
                   <option value="Drop D">Drop D</option>
                   <option value="Half Step Down">Half Step Down</option>
@@ -1112,10 +1012,7 @@ export default function SongLibrary() {
 
               <label>
                 Tingkat Kesulitan
-                <select
-                  value={form.difficulty}
-                  onChange={event => updateField('difficulty', event.target.value)}
-                >
+                <select value={form.difficulty} onChange={event => updateField('difficulty', event.target.value)}>
                   <option value="beginner">Pemula</option>
                   <option value="intermediate">Menengah</option>
                   <option value="advanced">Mahir</option>
@@ -1124,10 +1021,7 @@ export default function SongLibrary() {
 
               <label>
                 Sumber Lagu
-                <select
-                  value={form.source_type}
-                  onChange={event => updateField('source_type', event.target.value)}
-                >
+                <select value={form.source_type} onChange={event => updateField('source_type', event.target.value)}>
                   <option value="manual">Input Manual</option>
                   <option value="catalog">Katalog Lagu</option>
                 </select>
@@ -1135,10 +1029,7 @@ export default function SongLibrary() {
 
               <label>
                 Akses Lagu
-                <select
-                  value={form.visibility}
-                  onChange={event => updateField('visibility', event.target.value)}
-                >
+                <select value={form.visibility} onChange={event => updateField('visibility', event.target.value)}>
                   <option value="private">Pribadi — hanya saya</option>
                   <option value="public">Publik — semua pengguna</option>
                 </select>
@@ -1155,18 +1046,10 @@ export default function SongLibrary() {
               </label>
 
               <div className="song-modal-actions">
-                <button
-                  type="button"
-                  className="song-cancel-button"
-                  onClick={closeForm}
-                >
+                <button type="button" className="song-cancel-button" onClick={closeForm}>
                   Batal
                 </button>
-                <button
-                  type="submit"
-                  className="song-save-button"
-                  disabled={saving}
-                >
+                <button type="submit" className="song-save-button" disabled={saving}>
                   {saving
                     ? 'Menyimpan...'
                     : editingSong
