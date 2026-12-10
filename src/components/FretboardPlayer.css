@@ -620,3 +620,212 @@
     padding: 0 7px;
   }
 }
+
+/* =========================================
+   STAGE 3E - CHORD VISUALIZER
+========================================= */
+
+.fretboard-chord-panel {
+  margin-top: 17px;
+  padding: 17px;
+  border: 1px solid rgba(105, 201, 170, .2);
+  border-radius: 11px;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(105, 201, 170, .07), transparent 40%),
+    #111a1c;
+}
+
+.fretboard-chord-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #69c9aa;
+}
+
+.fretboard-chord-panel-heading h4 {
+  margin: 5px 0 0;
+  color: #e8efeb;
+  font-size: 14px;
+}
+
+.fretboard-active-chord {
+  display: grid;
+  grid-template-columns: minmax(120px, .7fr) minmax(180px, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 17px;
+  padding: 15px;
+  border: 1px solid rgba(105, 201, 170, .16);
+  border-radius: 10px;
+  background: rgba(105, 201, 170, .045);
+}
+
+.fretboard-active-chord-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fretboard-active-chord-info > span {
+  color: #69c9aa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.fretboard-active-chord-info > strong {
+  color: #8de2c3;
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+.fretboard-active-chord-info > small {
+  color: #91a29a;
+  font-size: 11px;
+}
+
+.fretboard-chord-diagram {
+  width: 100%;
+  max-width: 220px;
+  justify-self: center;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 9px;
+  background: #172124;
+}
+
+.fretboard-chord-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fretboard-chord-diagram-caption {
+  display: flex;
+  justify-content: space-between;
+  color: #71847b;
+  font-size: 9px;
+}
+
+.fretboard-chord-no-diagram,
+.fretboard-chord-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 130px;
+  padding: 18px;
+  border: 1px dashed rgba(255, 255, 255, .13);
+  border-radius: 9px;
+  color: #819089;
+  text-align: center;
+}
+
+.fretboard-chord-no-diagram svg {
+  color: #69c9aa;
+}
+
+.fretboard-chord-no-diagram strong {
+  color: #dce8e1;
+  font-size: 12px;
+}
+
+.fretboard-chord-no-diagram span {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.fretboard-chord-empty {
+  margin-top: 15px;
+  min-height: 65px;
+  font-size: 11px;
+}
+
+.fretboard-chord-progression {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
+
+.fretboard-chord-progression > span {
+  color: #69c9aa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.fretboard-chord-progression > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fretboard-progression-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 65px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-radius: 8px;
+  background: #202a2d;
+  transition: .18s ease;
+}
+
+.fretboard-progression-item strong {
+  color: #dce8e1;
+  font-size: 15px;
+}
+
+.fretboard-progression-item small {
+  color: #819089;
+  font-size: 9px;
+}
+
+.fretboard-progression-item.active {
+  border-color: #69c9aa;
+  background: rgba(105, 201, 170, .14);
+  box-shadow: 0 0 12px rgba(105, 201, 170, .08);
+}
+
+.fretboard-progression-item.active strong {
+  color: #8de2c3;
+}
+
+@media (max-width: 650px) {
+  .fretboard-chord-panel {
+    padding: 12px;
+  }
+
+  .fretboard-active-chord {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .fretboard-active-chord-info {
+    align-items: center;
+    text-align: center;
+  }
+
+  .fretboard-active-chord-info > strong {
+    font-size: 32px;
+  }
+
+  .fretboard-chord-diagram {
+    max-width: 200px;
+  }
+
+  .fretboard-chord-progression > div {
+    gap: 6px;
+  }
+
+  .fretboard-progression-item {
+    min-width: 58px;
+    padding: 8px 10px;
+  }
+}
+

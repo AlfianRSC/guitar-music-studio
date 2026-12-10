@@ -10,6 +10,7 @@ import {
   Repeat,
   Gauge,
   SkipBack,
+  Music2,
 } from 'lucide-react'
 import { GuitarAudioEngine } from '../audio/GuitarAudioEngine'
 import './FretboardPlayer.css'
@@ -58,10 +59,7 @@ function getNoteName(stringNumber, fret) {
   }[string.number]
 
   const midi = openMidi + Number(fret || 0)
-  const note = NOTE_NAMES[midi % 12]
-  const octave = Math.floor(midi / 12) - 1
-
-  return `${note}${octave}`
+  return `${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`
 }
 
 function buildEvents(tabs) {
@@ -84,18 +82,43 @@ function buildEvents(tabs) {
     }
 
     const event = grouped.get(key)
-    const duration = Math.max(
-      0.1,
-      Number(tab.duration_beats) || 1
-    )
+    const duration = Math.max(0.1, Number(tab.duration_beats) || 1)
 
     event.duration = Math.max(event.duration, duration)
     event.notes.push(tab)
   })
 
-  return [...grouped.values()].sort((a, b) => {
-    if (a.beat !== b.beat) return a.beat - b.beat
-    return a.position - b.position
+  return [...grouped.values()].sort((a, b) =>
+    a.beat !== b.beat ? a.beat - b.beat : a.position - b.position
+  )
+}
+
+function buildChordEvents(chords) {
+  const sorted = [...chords].sort((a, b) => {
+    const barDifference =
+      Number(a.bar_number || 1) - Number(b.bar_number || 1)
+
+    if (barDifference !== 0) return barDifference
+
+    return Number(a.position || 0) - Number(b.position || 0)
+  })
+
+  const barOffsets = new Map()
+
+  return sorted.map((chord, index) => {
+    const bar = Math.max(1, Number(chord.bar_number) || 1)
+    const duration = Math.max(0.1, Number(chord.beats) || 4)
+    const offset = barOffsets.get(bar) || 0
+
+    barOffsets.set(bar, offset + duration)
+
+    return {
+      ...chord,
+      id: chord.id || `chord-${index}`,
+      bar,
+      beat: (bar - 1) * 4 + offset,
+      duration,
+    }
   })
 }
 
@@ -103,10 +126,7 @@ function findActiveEvent(events, beat) {
   for (let i = events.length - 1; i >= 0; i -= 1) {
     const event = events[i]
 
-    if (
-      beat >= event.beat &&
-      beat < event.beat + event.duration
-    ) {
+    if (beat >= event.beat && beat < event.beat + event.duration) {
       return event
     }
   }
@@ -114,9 +134,155 @@ function findActiveEvent(events, beat) {
   return null
 }
 
+function ChordDiagram({ chord }) {
+  if (!chord) return null
+
+  const positions = Array.isArray(chord.positions)
+    ? chord.positions
+    : []
+
+  const fingers = Array.isArray(chord.fingers)
+    ? chord.fingers
+    : []
+
+  const baseFret = Math.max(1, Number(chord.base_fret) || 1)
+  const maxFret = Math.max(
+    5,
+    ...positions.map(value => {
+      const fret = Number(value)
+      return fret >= baseFret ? fret - baseFret + 1 : 0
+    })
+  )
+
+  const displayFrets = Math.min(5, maxFret)
+  const stringX = index => 28 + index * 24
+  const fretY = index => 48 + index * 25
+
+  return (
+    <div className="fretboard-chord-diagram">
+      <svg
+        viewBox="0 0 180 195"
+        role="img"
+        aria-label={`Diagram chord ${chord.chord_name}`}
+      >
+        <text
+          x="90"
+          y="15"
+          textAnchor="middle"
+          fill="#9aaca4"
+          fontSize="10"
+        >
+          {baseFret === 1 ? 'Open Position' : `Fret ${baseFret}`}
+        </text>
+
+        {positions.slice(0, 6).map((position, index) => {
+          const fret = Number(position)
+
+          return (
+            <text
+              key={`open-${index}`}
+              x={stringX(index)}
+              y="36"
+              textAnchor="middle"
+              fill={fret === -1 ? '#ff9999' : '#9aaca4'}
+              fontSize="13"
+              fontWeight="700"
+            >
+              {fret === -1 ? '×' : fret === 0 ? '○' : ''}
+            </text>
+          )
+        })}
+
+        {Array.from({ length: 6 }, (_, index) => (
+          <line
+            key={`string-${index}`}
+            x1={stringX(index)}
+            y1="48"
+            x2={stringX(index)}
+            y2={fretY(displayFrets)}
+            stroke="#b9c5bd"
+            strokeWidth="1.3"
+          />
+        ))}
+
+        {Array.from({ length: displayFrets + 1 }, (_, index) => (
+          <line
+            key={`fret-${index}`}
+            x1="28"
+            y1={fretY(index)}
+            x2="148"
+            y2={fretY(index)}
+            stroke={baseFret === 1 && index === 0 ? '#e0d2b8' : '#7f9188'}
+            strokeWidth={baseFret === 1 && index === 0 ? 4 : 1.4}
+          />
+        ))}
+
+        {positions.slice(0, 6).map((position, index) => {
+          const fret = Number(position)
+
+          if (!Number.isFinite(fret) || fret <= 0) return null
+
+          const relativeFret = fret - baseFret
+          if (relativeFret < 0 || relativeFret >= displayFrets) return null
+
+          const x = stringX(index)
+          const y = 48 + (relativeFret + 0.5) * 25
+          const finger = Number(fingers[index]) || 0
+
+          return (
+            <g key={`finger-${index}`}>
+              <circle
+                cx={x}
+                cy={y}
+                r="8"
+                fill="#69c9aa"
+                stroke="#d8fff0"
+                strokeWidth="1"
+              />
+              {finger > 0 && (
+                <text
+                  x={x}
+                  y={y + 3}
+                  textAnchor="middle"
+                  fill="#10231e"
+                  fontSize="9"
+                  fontWeight="900"
+                >
+                  {finger}
+                </text>
+              )}
+            </g>
+          )
+        })}
+
+        {['6', '5', '4', '3', '2', '1'].map((string, index) => (
+          <text
+            key={`string-label-${string}`}
+            x={stringX(index)}
+            y="177"
+            textAnchor="middle"
+            fill="#899a92"
+            fontSize="9"
+          >
+            {string}
+          </text>
+        ))}
+      </svg>
+
+      <div className="fretboard-chord-diagram-caption">
+        <span>Senar 6</span>
+        <span>Senar 1</span>
+      </div>
+    </div>
+  )
+}
+
 export default function FretboardPlayer({
   sections = [],
   tabs = [],
+  chords = [],
+  chordShapes = [],
+  tuning = 'E Standard',
   bpm = 90,
 }) {
   const sectionsWithTabs = useMemo(
@@ -155,42 +321,68 @@ export default function FretboardPlayer({
       .filter(tab => tab.section_id === selectedSectionId)
       .sort((a, b) => {
         const barDifference =
-          Number(a.bar_number || 0) -
-          Number(b.bar_number || 0)
+          Number(a.bar_number || 0) - Number(b.bar_number || 0)
 
         if (barDifference !== 0) return barDifference
-
-        return Number(a.position || 0) -
-          Number(b.position || 0)
+        return Number(a.position || 0) - Number(b.position || 0)
       }),
     [tabs, selectedSectionId]
   )
 
-  const events = useMemo(
-    () => buildEvents(selectedTabs),
-    [selectedTabs]
+  const selectedChords = useMemo(
+    () => chords
+      .filter(chord => chord.section_id === selectedSectionId)
+      .sort((a, b) => {
+        const barDifference =
+          Number(a.bar_number || 0) - Number(b.bar_number || 0)
+
+        if (barDifference !== 0) return barDifference
+        return Number(a.position || 0) - Number(b.position || 0)
+      }),
+    [chords, selectedSectionId]
+  )
+
+  const events = useMemo(() => buildEvents(selectedTabs), [selectedTabs])
+
+  const chordEvents = useMemo(
+    () => buildChordEvents(selectedChords),
+    [selectedChords]
   )
 
   const totalBeats = useMemo(() => {
-    if (!events.length) return 0
+    const tabEnd = events.length
+      ? Math.max(...events.map(event => event.beat + event.duration))
+      : 0
 
-    return Math.max(
-      1,
-      ...events.map(event => event.beat + event.duration)
-    )
-  }, [events])
+    const chordEnd = chordEvents.length
+      ? Math.max(...chordEvents.map(event => event.beat + event.duration))
+      : 0
+
+    return Math.max(0, tabEnd, chordEnd)
+  }, [events, chordEvents])
 
   const effectiveBpm = Math.round(tempo * speed)
+
+  const activeChordEvent = findActiveEvent(chordEvents, elapsedBeat)
+
+  const activeChordShape = activeChordEvent
+    ? chordShapes.find(shape =>
+        String(shape.chord_name || '').trim().toLowerCase() ===
+          String(activeChordEvent.chord_name || '').trim().toLowerCase() &&
+        String(shape.tuning || '').toLowerCase() ===
+          String(tuning || '').toLowerCase()
+      ) || chordShapes.find(shape =>
+        String(shape.chord_name || '').trim().toLowerCase() ===
+        String(activeChordEvent.chord_name || '').trim().toLowerCase()
+      )
+    : null
 
   useEffect(() => {
     const engine = new GuitarAudioEngine()
     engineRef.current = engine
 
     return () => {
-      if (timerRef.current) {
-        window.clearInterval(timerRef.current)
-      }
-
+      if (timerRef.current) window.clearInterval(timerRef.current)
       engine.dispose()
       engineRef.current = null
     }
@@ -217,29 +409,22 @@ export default function FretboardPlayer({
     }
   }
 
-  const stopAudio = () => {
-    engineRef.current?.stopAll()
-  }
+  const stopAudio = () => engineRef.current?.stopAll()
 
   const getCurrentBeat = () => {
     if (!playing) return elapsedBeatRef.current
 
-    const millisecondsPerBeat =
-      60000 / activeBpmRef.current
-
     return startBeatRef.current +
       (performance.now() - startedAtRef.current) /
-      millisecondsPerBeat
+      (60000 / activeBpmRef.current)
   }
 
   const resetPlayback = () => {
     clearTimer()
     stopAudio()
-
     startBeatRef.current = 0
     elapsedBeatRef.current = 0
     nextEventIndexRef.current = 0
-
     setElapsedBeat(0)
     setActiveEvent(null)
     setPlaying(false)
@@ -247,7 +432,6 @@ export default function FretboardPlayer({
 
   const playEvent = event => {
     const engine = engineRef.current
-
     if (!engine) return
 
     event.notes.forEach(tab => {
@@ -260,17 +444,12 @@ export default function FretboardPlayer({
         !Number.isFinite(fret) ||
         fret < 0 ||
         fret > 24
-      ) {
-        return
-      }
-
-      const stringIndex = 6 - stringNumber
+      ) return
 
       Promise.resolve(
-        engine.playString(stringIndex, fret, 0.78)
+        engine.playString(6 - stringNumber, fret, 0.78)
       ).catch(error => {
         console.error('Gagal memainkan nada gitar:', error)
-
         setAudioError(
           'Sampel suara gagal dimuat. Periksa koneksi dan file sampel gitar.'
         )
@@ -281,10 +460,7 @@ export default function FretboardPlayer({
   const pausePlayback = () => {
     if (!playing) return
 
-    const currentBeat = Math.min(
-      getCurrentBeat(),
-      totalBeats
-    )
+    const currentBeat = Math.min(getCurrentBeat(), totalBeats)
 
     elapsedBeatRef.current = currentBeat
     startBeatRef.current = currentBeat
@@ -306,9 +482,7 @@ export default function FretboardPlayer({
       await engineRef.current.resume()
     } catch (error) {
       console.error('Audio tidak dapat dijalankan:', error)
-      setAudioError(
-        'Audio tidak dapat dijalankan. Coba tekan Play kembali.'
-      )
+      setAudioError('Audio tidak dapat dijalankan. Coba tekan Play kembali.')
       return
     }
 
@@ -345,17 +519,14 @@ export default function FretboardPlayer({
 
       if (currentBeat >= totalBeats) {
         if (loopRef.current) {
-          currentBeat = currentBeat % totalBeats
-
+          currentBeat = 0
           startBeatRef.current = 0
           startedAtRef.current = performance.now()
-
           nextEventIndexRef.current = 0
           stopAudio()
         } else {
           clearTimer()
           stopAudio()
-
           elapsedBeatRef.current = totalBeats
           setElapsedBeat(totalBeats)
           setActiveEvent(null)
@@ -365,17 +536,13 @@ export default function FretboardPlayer({
       }
 
       elapsedBeatRef.current = currentBeat
-
       setElapsedBeat(currentBeat)
 
       while (
         nextEventIndexRef.current < events.length &&
-        events[nextEventIndexRef.current].beat <=
-          currentBeat + 0.001
+        events[nextEventIndexRef.current].beat <= currentBeat + 0.001
       ) {
-        const event = events[nextEventIndexRef.current]
-
-        playEvent(event)
+        playEvent(events[nextEventIndexRef.current])
         nextEventIndexRef.current += 1
       }
 
@@ -384,15 +551,8 @@ export default function FretboardPlayer({
   }
 
   const handlePlayPause = () => {
-    if (playing) {
-      pausePlayback()
-    } else {
-      startPlayback()
-    }
-  }
-
-  const handleStop = () => {
-    resetPlayback()
+    if (playing) pausePlayback()
+    else startPlayback()
   }
 
   const handleSectionChange = event => {
@@ -402,7 +562,6 @@ export default function FretboardPlayer({
 
   const handleTempoChange = event => {
     const value = Number(event.target.value)
-
     if (Number.isFinite(value)) {
       setTempo(Math.min(240, Math.max(40, value)))
     }
@@ -414,9 +573,7 @@ export default function FretboardPlayer({
       Math.min(totalBeats, Number(event.target.value))
     )
 
-    if (playing) {
-      pausePlayback()
-    }
+    if (playing) pausePlayback()
 
     clearTimer()
     stopAudio()
@@ -465,9 +622,7 @@ export default function FretboardPlayer({
               INTERACTIVE GUITAR PLAYER
             </span>
             <h3>Animated Fretboard</h3>
-            <p>
-              Visualisasi posisi nada yang bergerak mengikuti suara gitar.
-            </p>
+            <p>Visualisasi posisi nada dan chord yang mengikuti playback.</p>
           </div>
         </div>
 
@@ -480,10 +635,7 @@ export default function FretboardPlayer({
       <div className="fretboard-player-controls">
         <label className="fretboard-player-section-select">
           <span>Bagian Lagu</span>
-          <select
-            value={selectedSectionId}
-            onChange={handleSectionChange}
-          >
+          <select value={selectedSectionId} onChange={handleSectionChange}>
             {sectionsWithTabs.map(section => (
               <option key={section.id} value={section.id}>
                 {section.label || section.section_type}
@@ -520,7 +672,7 @@ export default function FretboardPlayer({
 
           <button
             className="fretboard-stop-button"
-            onClick={handleStop}
+            onClick={resetPlayback}
             title="Stop"
           >
             <Square size={16} />
@@ -542,9 +694,7 @@ export default function FretboardPlayer({
             <Gauge size={17} />
             <strong>Slow Practice</strong>
           </div>
-          <span>
-            {effectiveBpm} BPM efektif
-          </span>
+          <span>{effectiveBpm} BPM efektif</span>
         </div>
 
         <div className="fretboard-speed-options">
@@ -566,9 +716,7 @@ export default function FretboardPlayer({
         </div>
 
         <div className="fretboard-practice-footer">
-          <span>
-            Kecepatan latihan dikalikan dengan tempo dasar.
-          </span>
+          <span>Kecepatan latihan dikalikan dengan tempo dasar.</span>
 
           <button
             type="button"
@@ -583,6 +731,68 @@ export default function FretboardPlayer({
             {loopEnabled ? 'Loop Aktif' : 'Loop Mati'}
           </button>
         </div>
+      </div>
+
+      <div className="fretboard-chord-panel">
+        <div className="fretboard-chord-panel-heading">
+          <div>
+            <span className="fretboard-player-eyebrow">CURRENT CHORD</span>
+            <h4>Chord yang Sedang Dimainkan</h4>
+          </div>
+          <Music2 size={20} />
+        </div>
+
+        {activeChordEvent ? (
+          <div className="fretboard-active-chord">
+            <div className="fretboard-active-chord-info">
+              <span>CHORD AKTIF</span>
+              <strong>{activeChordEvent.chord_name}</strong>
+              <small>
+                Bar {activeChordEvent.bar} · {activeChordEvent.duration} ketuk
+              </small>
+              <small>{tuning}</small>
+            </div>
+
+            {activeChordShape ? (
+              <ChordDiagram chord={activeChordShape} />
+            ) : (
+              <div className="fretboard-chord-no-diagram">
+                <Guitar size={28} />
+                <strong>Diagram belum tersedia</strong>
+                <span>
+                  Belum ada bentuk {activeChordEvent.chord_name} untuk tuning ini.
+                </span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="fretboard-chord-empty">
+            {chordEvents.length > 0
+              ? 'Tekan Play atau geser timeline untuk melihat chord.'
+              : 'Belum ada data chord untuk bagian ini.'}
+          </div>
+        )}
+
+        {chordEvents.length > 0 && (
+          <div className="fretboard-chord-progression">
+            <span>CHORD PROGRESSION</span>
+            <div>
+              {chordEvents.map(chord => (
+                <div
+                  key={chord.id}
+                  className={
+                    activeChordEvent?.id === chord.id
+                      ? 'fretboard-progression-item active'
+                      : 'fretboard-progression-item'
+                  }
+                >
+                  <strong>{chord.chord_name}</strong>
+                  <small>Bar {chord.bar}</small>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="fretboard-player-visual">
@@ -610,13 +820,7 @@ export default function FretboardPlayer({
             aria-label="Fretboard gitar enam senar dengan posisi nada aktif"
           >
             <defs>
-              <linearGradient
-                id="fretboard-wood"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
+              <linearGradient id="fretboard-wood" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#60432f" />
                 <stop offset="50%" stopColor="#493326" />
                 <stop offset="100%" stopColor="#35251f" />
@@ -732,13 +936,7 @@ export default function FretboardPlayer({
               )
             })}
 
-            <text
-              x="72"
-              y="278"
-              fill="#b9aa98"
-              fontSize="11"
-              textAnchor="middle"
-            >
+            <text x="72" y="278" fill="#b9aa98" fontSize="11" textAnchor="middle">
               0
             </text>
 
@@ -756,12 +954,7 @@ export default function FretboardPlayer({
 
               return (
                 <g key={note.id || `${note.string_number}-${index}`}>
-                  <circle
-                    className="fretboard-active-note"
-                    cx={x}
-                    cy={y}
-                    r="16"
-                  />
+                  <circle className="fretboard-active-note" cx={x} cy={y} r="16" />
                   <text
                     x={x}
                     y={y + 4}
@@ -858,8 +1051,9 @@ export default function FretboardPlayer({
       </div>
 
       <p className="fretboard-player-footnote">
-        Penanda fret mengikuti tablatur. Setiap bar menggunakan asumsi
-        4 ketuk. Ubah tempo dan kecepatan ketika pemutaran dijeda.
+        Penanda fret mengikuti tablatur. Chord mengikuti bar dan durasi ketuk
+        dari data aransemen. Setiap bar menggunakan asumsi 4 ketuk.
+        Ubah tempo dan kecepatan ketika pemutaran dijeda.
       </p>
     </section>
   )
