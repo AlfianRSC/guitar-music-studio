@@ -43,6 +43,7 @@ export default function SongDetail({ song, onBack }) {
   const [sections, setSections] = useState([])
   const [chords, setChords] = useState([])
   const [tabs, setTabs] = useState([])
+  const [chordShapes, setChordShapes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -55,6 +56,7 @@ export default function SongDetail({ song, onBack }) {
       setSections([])
       setChords([])
       setTabs([])
+      setChordShapes([])
 
       try {
         const { data: sectionData, error: sectionError } = await supabase
@@ -94,10 +96,36 @@ export default function SongDetail({ song, onBack }) {
         if (chordError) throw chordError
         if (tabError) throw tabError
 
+        const loadedChords = chordData || []
+        const chordNames = [
+          ...new Set(
+            loadedChords
+              .map(item => String(item.chord_name || '').trim())
+              .filter(Boolean)
+          ),
+        ]
+
+        let loadedChordShapes = []
+
+        if (chordNames.length > 0) {
+          const { data: shapeData, error: shapeError } = await supabase
+            .from('chord_shapes')
+            .select('*')
+            .in('chord_name', chordNames)
+            .eq('tuning', song.tuning || 'E Standard')
+
+          if (shapeError) {
+            console.error('Gagal memuat diagram chord:', shapeError)
+          } else {
+            loadedChordShapes = shapeData || []
+          }
+        }
+
         if (!cancelled) {
           setSections(loadedSections)
-          setChords(chordData || [])
+          setChords(loadedChords)
           setTabs(tabData || [])
+          setChordShapes(loadedChordShapes)
         }
       } catch (err) {
         console.error('Gagal memuat detail lagu:', err)
@@ -115,15 +143,10 @@ export default function SongDetail({ song, onBack }) {
     return () => {
       cancelled = true
     }
-  }, [song.id])
+  }, [song.id, song.tuning])
 
   const getSectionChords = sectionId =>
     chords
-      .filter(item => item.section_id === sectionId)
-      .sort(sortByPosition)
-
-  const getSectionTabs = sectionId =>
-    tabs
       .filter(item => item.section_id === sectionId)
       .sort((a, b) => {
         const barDifference =
@@ -131,7 +154,19 @@ export default function SongDetail({ song, onBack }) {
 
         if (barDifference !== 0) return barDifference
 
-        return Number(a.position || 0) - Number(b.position || 0)
+        return sortByPosition(a, b)
+      })
+
+  const getSectionTabs = sectionId =>
+    tabs
+      .filter(tab => tab.section_id === sectionId)
+      .sort((a, b) => {
+        const barDifference =
+          Number(a.bar_number || 0) - Number(b.bar_number || 0)
+
+        if (barDifference !== 0) return barDifference
+
+        return sortByPosition(a, b)
       })
 
   return (
@@ -240,6 +275,9 @@ export default function SongDetail({ song, onBack }) {
             <FretboardPlayer
               sections={sections}
               tabs={tabs}
+              chords={chords}
+              chordShapes={chordShapes}
+              tuning={song.tuning || 'E Standard'}
               bpm={song.bpm || 90}
             />
           )}
