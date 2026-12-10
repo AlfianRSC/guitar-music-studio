@@ -13,6 +13,7 @@ import {
 import { supabase } from '../lib/supabase'
 import FretboardPlayer from './FretboardPlayer'
 import SongArrangementEditor from './SongArrangementEditor'
+import SongChordEditor from './SongChordEditor'
 import './SongDetail.css'
 
 const difficultyLabels = {
@@ -161,6 +162,10 @@ export default function SongDetail({ song, onBack }) {
     }
   }, [song.id, song.tuning, refreshKey])
 
+  const refreshDetails = () => {
+    setRefreshKey(previous => previous + 1)
+  }
+
   const getSectionChords = sectionId =>
     chords
       .filter(item => item.section_id === sectionId)
@@ -257,14 +262,21 @@ export default function SongDetail({ song, onBack }) {
         </section>
       )}
 
-      {isOwner && (
-        <SongArrangementEditor
-          song={song}
-          sections={sections}
-          onSaved={() => {
-            setRefreshKey(previous => previous + 1)
-          }}
-        />
+      {isOwner && !loading && (
+        <>
+          <SongArrangementEditor
+            song={song}
+            sections={sections}
+            onSaved={refreshDetails}
+          />
+
+          <SongChordEditor
+            song={song}
+            sections={sections}
+            chords={chords}
+            onSaved={refreshDetails}
+          />
+        </>
       )}
 
       <div className="song-detail-section-heading">

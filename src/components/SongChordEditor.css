@@ -1,0 +1,265 @@
+
+.song-chord-editor {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid rgba(105, 201, 170, .2);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(105, 201, 170, .07), transparent 35%),
+    #151d20;
+  color: #e8efeb;
+}
+
+.song-chord-editor-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.song-chord-editor-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(105, 201, 170, .12);
+  color: #69c9aa;
+}
+
+.song-chord-editor-heading span {
+  color: #69c9aa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.song-chord-editor-heading h2 {
+  margin: 4px 0;
+  font-size: 20px;
+}
+
+.song-chord-editor-heading p {
+  margin: 0;
+  color: #9eaaa5;
+  font-size: 13px;
+}
+
+.song-chord-editor-list {
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .13);
+}
+
+.song-chord-editor-list-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.song-chord-editor-list-heading span {
+  color: #9eaaa5;
+}
+
+.song-chord-editor-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
+
+.song-chord-editor-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.song-chord-editor-name strong {
+  color: #69c9aa;
+  font-size: 16px;
+}
+
+.song-chord-editor-name span {
+  color: #9eaaa5;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.song-chord-editor-actions {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.song-chord-editor-actions button,
+.song-chord-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 34px;
+  min-height: 34px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .04);
+  color: #dce7e1;
+  cursor: pointer;
+}
+
+.song-chord-editor-actions button:hover,
+.song-chord-cancel:hover {
+  border-color: #69c9aa;
+  color: #69c9aa;
+}
+
+.song-chord-editor-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.song-chord-editor-empty {
+  padding: 18px 10px;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+  color: #9eaaa5;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.song-chord-editor-form {
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid rgba(105, 201, 170, .14);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .12);
+}
+
+.song-chord-editor-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.song-chord-editor-form-heading h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.song-chord-cancel {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.song-chord-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.song-chord-editor-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #bdc9c3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.song-chord-editor-fields input,
+.song-chord-editor-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 8px;
+  outline: none;
+  background: #202b2e;
+  color: #e8efeb;
+  font: inherit;
+  font-size: 13px;
+}
+
+.song-chord-editor-fields input:focus,
+.song-chord-editor-fields select:focus {
+  border-color: #69c9aa;
+  box-shadow: 0 0 0 2px rgba(105, 201, 170, .1);
+}
+
+.song-chord-message {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.song-chord-message.error {
+  border: 1px solid rgba(255, 110, 110, .25);
+  background: rgba(255, 80, 80, .08);
+  color: #ff9999;
+}
+
+.song-chord-message.success {
+  border: 1px solid rgba(105, 201, 170, .25);
+  background: rgba(105, 201, 170, .08);
+  color: #83d9bd;
+}
+
+.song-chord-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 16px;
+  padding: 10px 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #69c9aa;
+  color: #10201b;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.song-chord-save:hover {
+  background: #80d9bc;
+}
+
+.song-chord-save:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.song-chord-spin {
+  animation: song-chord-rotate 1s linear infinite;
+}
+
+@keyframes song-chord-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .song-chord-editor {
+    padding: 15px;
+  }
+
+  .song-chord-editor-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .song-chord-editor-form {
+    padding: 13px;
+  }
+}
