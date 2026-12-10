@@ -208,3 +208,36 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.tuning-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 20px;
+}
+
+.tuning-selector label {
+  font-size: 13px;
+  color: var(--text-secondary, #a1a1aa);
+}
+
+.tuning-selector select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color, #333);
+  border-radius: 10px;
+  background: var(--card-bg, #18181b);
+  color: var(--text-primary, #fff);
+  font: inherit;
+  outline: none;
+}
+
+.tuning-selector select:focus {
+  border-color: var(--accent, #8b5cf6);
+}
+
+.tuning-selector select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+

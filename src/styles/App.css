@@ -135,3 +135,38 @@ h1,h2,h3 { font-family: Manrope,sans-serif; }
   .mobile-header { height: 52px; }.page-content { padding-top: 20px; }
   .hero-card { min-height: 250px; }
 }
+.profile-logout {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid rgba(193,220,211,.12);
+  border-radius: 8px;
+  background: transparent;
+  color: #9ce4c8;
+  cursor: pointer;
+}
+
+.profile-logout:hover {
+  background: #24413b;
+}
+
+.profile-copy {
+  min-width: 0;
+}
+
+.profile-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #0c191b;
+  color: #9ce4c8;
+  font-size: 13px;
+}

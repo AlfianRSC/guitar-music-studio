@@ -2,6 +2,7 @@
 import './SoundEngine.css'
 import { useEffect, useRef, useState } from 'react'
 import { GuitarAudioEngine } from '../audio/GuitarAudioEngine'
+import { logPracticeActivity } from '../lib/practiceLogger'
 
 const strings = [
   { name: 'E', label: 'Senar 6', frequency: '82.41 Hz' },
@@ -16,6 +17,12 @@ const frets = Array.from({ length: 13 }, (_, i) => i)
 
 export default function SoundEngine() {
   const engine = useRef(null)
+
+  // Data untuk pencatatan sesi latihan
+  const sessionStartedAt = useRef(null)
+  const notesPlayed = useRef(0)
+  const lastPlayed = useRef(null)
+
   const [fret, setFret] = useState(0)
   const [volume, setVolume] = useState(65)
   const [status, setStatus] = useState('Siap dimainkan')
@@ -25,7 +32,28 @@ export default function SoundEngine() {
 
   useEffect(() => {
     engine.current = new GuitarAudioEngine()
-    return () => engine.current?.dispose()
+
+    return () => {
+      engine.current?.dispose()
+
+      // Simpan satu riwayat ketika sesi berakhir
+      if (notesPlayed.current > 0 && sessionStartedAt.current) {
+        const durationSeconds = Math.round(
+          (Date.now() - sessionStartedAt.current) / 1000
+        )
+
+        void logPracticeActivity({
+          activityType: 'sound_engine',
+          title: 'Latihan Sound Engine',
+          details: {
+            notes_played: notesPlayed.current,
+            last_string: lastPlayed.current.string,
+            last_fret: lastPlayed.current.fret,
+            duration_seconds: durationSeconds,
+          },
+        })
+      }
+    }
   }, [])
 
   const playString = async (index, selectedFret = fret) => {
@@ -37,6 +65,18 @@ export default function SoundEngine() {
       engine.current.setVolume(volume / 100)
 
       await engine.current.playString(index, selectedFret)
+
+      // Hitung hanya petikan yang berhasil dimainkan
+      if (!sessionStartedAt.current) {
+        sessionStartedAt.current = Date.now()
+      }
+
+      notesPlayed.current += 1
+
+      lastPlayed.current = {
+        string: strings[index].label,
+        fret: selectedFret,
+      }
 
       setStatus(`${strings[index].label} · fret ${selectedFret}`)
     } catch (err) {
