@@ -420,6 +420,12 @@ export default function FretboardPlayer({
       return null
     }
 
+    // Sebelum playback dimulai atau saat kembali ke awal,
+    // tampilkan nada pertama sebagai preview amber.
+    if (!playing && elapsedBeat <= 0.001) {
+      return events[0] || null
+    }
+
     const nextAfterCurrent = events.find(
       event => event.beat > elapsedBeat + 0.001
     )
@@ -435,7 +441,13 @@ export default function FretboardPlayer({
     }
 
     return null
-  }, [events, elapsedBeat, totalBeats, visualActiveEvent])
+  }, [
+    events,
+    elapsedBeat,
+    totalBeats,
+    visualActiveEvent,
+    playing,
+  ])
 
   useEffect(() => {
     const engine = new GuitarAudioEngine()
@@ -734,7 +746,11 @@ export default function FretboardPlayer({
     ? Math.min(100, (elapsedBeat / totalBeats) * 100)
     : 0
 
-  const activeNotes = activeEvent?.notes || []
+  // Marker hijau hanya ditampilkan saat playback berjalan.
+  const activeNotes = playing
+    ? activeEvent?.notes || []
+    : []
+
   const upcomingNotes = upcomingEvent?.notes || []
 
   if (sectionsWithTabs.length === 0) return null
