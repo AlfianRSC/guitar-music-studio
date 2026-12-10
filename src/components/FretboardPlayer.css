@@ -127,6 +127,11 @@
   width: 82px;
 }
 
+.fretboard-player-tempo input:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 .fretboard-player-tempo > div {
   display: flex;
   align-items: center;
@@ -194,6 +199,125 @@
   color: #ffaaaa;
   font-size: 12px;
 }
+
+/* Slow Practice */
+
+.fretboard-player-practice {
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid rgba(105, 201, 170, .16);
+  border-radius: 11px;
+  background: rgba(105, 201, 170, .045);
+}
+
+.fretboard-practice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fretboard-practice-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #69c9aa;
+}
+
+.fretboard-practice-heading strong {
+  color: #e6f0eb;
+  font-size: 12px;
+}
+
+.fretboard-practice-heading > span {
+  color: #8dd8bd;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.fretboard-speed-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.fretboard-speed-button {
+  min-width: 65px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 7px;
+  background: #202a2d;
+  color: #aab8b0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.fretboard-speed-button:hover:not(:disabled) {
+  border-color: rgba(105, 201, 170, .5);
+  color: #8de2c3;
+}
+
+.fretboard-speed-button.active {
+  border-color: #69c9aa;
+  background: rgba(105, 201, 170, .16);
+  color: #8de2c3;
+}
+
+.fretboard-speed-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.fretboard-practice-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fretboard-practice-footer > span {
+  color: #819089;
+  font-size: 10px;
+}
+
+.fretboard-loop-button,
+.fretboard-restart-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 33px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 7px;
+  background: #202a2d;
+  color: #aab8b0;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.fretboard-loop-button:hover,
+.fretboard-restart-button:hover {
+  border-color: #69c9aa;
+  color: #8de2c3;
+}
+
+.fretboard-loop-button.active {
+  border-color: #69c9aa;
+  background: rgba(105, 201, 170, .15);
+  color: #8de2c3;
+}
+
+/* Fretboard */
 
 .fretboard-player-visual {
   margin-top: 18px;
@@ -329,11 +453,56 @@
   font-size: 11px;
 }
 
+/* Timeline */
+
+.fretboard-player-timeline {
+  margin-top: 17px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .13);
+}
+
+.fretboard-timeline-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.fretboard-timeline-heading span {
+  color: #a9b7af;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fretboard-timeline-heading strong {
+  color: #69c9aa;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fretboard-seek-slider {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 12px 0;
+  border-radius: 10px;
+  accent-color: #69c9aa;
+  cursor: pointer;
+}
+
+.fretboard-seek-slider:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
 .fretboard-player-progress {
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  margin-top: 17px;
+  margin-top: 10px;
 }
 
 .fretboard-progress-track {
@@ -357,12 +526,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.fretboard-restart-button {
+  margin-top: 12px;
+}
+
 .fretboard-player-footnote {
   margin: 12px 0 0;
   color: #788780;
   font-size: 10px;
   line-height: 1.6;
 }
+
+/* Mobile */
 
 @media (max-width: 650px) {
   .fretboard-player {
@@ -420,5 +595,28 @@
 
   .fretboard-svg {
     min-width: 850px;
+  }
+
+  .fretboard-player-practice {
+    padding: 12px;
+  }
+
+  .fretboard-practice-footer {
+    align-items: flex-start;
+  }
+
+  .fretboard-practice-footer > span {
+    flex-basis: 100%;
+    line-height: 1.5;
+  }
+
+  .fretboard-speed-options {
+    gap: 6px;
+  }
+
+  .fretboard-speed-button {
+    flex: 1;
+    min-width: 55px;
+    padding: 0 7px;
   }
 }

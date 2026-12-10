@@ -7,6 +7,9 @@ import {
   Guitar,
   Volume2,
   AlertCircle,
+  Repeat,
+  Gauge,
+  SkipBack,
 } from 'lucide-react'
 import { GuitarAudioEngine } from '../audio/GuitarAudioEngine'
 import './FretboardPlayer.css'
@@ -25,6 +28,13 @@ const NOTE_NAMES = [
   'F#', 'G', 'G#', 'A', 'A#', 'B',
 ]
 
+const SPEED_OPTIONS = [
+  { label: '50%', value: 0.5 },
+  { label: '75%', value: 0.75 },
+  { label: '100%', value: 1 },
+  { label: '125%', value: 1.25 },
+]
+
 const FRET_COUNT = 24
 const FRET_WIDTH = 45
 const NUT_X = 100
@@ -32,7 +42,9 @@ const SVG_WIDTH = 1240
 const SVG_HEIGHT = 310
 
 function getNoteName(stringNumber, fret) {
-  const string = STRING_TUNING.find(item => item.number === Number(stringNumber))
+  const string = STRING_TUNING.find(
+    item => item.number === Number(stringNumber)
+  )
 
   if (!string) return '-'
 
@@ -72,7 +84,10 @@ function buildEvents(tabs) {
     }
 
     const event = grouped.get(key)
-    const duration = Math.max(0.1, Number(tab.duration_beats) || 1)
+    const duration = Math.max(
+      0.1,
+      Number(tab.duration_beats) || 1
+    )
 
     event.duration = Math.max(event.duration, duration)
     event.notes.push(tab)
@@ -84,7 +99,26 @@ function buildEvents(tabs) {
   })
 }
 
-export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) {
+function findActiveEvent(events, beat) {
+  for (let i = events.length - 1; i >= 0; i -= 1) {
+    const event = events[i]
+
+    if (
+      beat >= event.beat &&
+      beat < event.beat + event.duration
+    ) {
+      return event
+    }
+  }
+
+  return null
+}
+
+export default function FretboardPlayer({
+  sections = [],
+  tabs = [],
+  bpm = 90,
+}) {
   const sectionsWithTabs = useMemo(
     () => sections.filter(section =>
       tabs.some(tab => tab.section_id === section.id)
@@ -96,6 +130,8 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
   const [tempo, setTempo] = useState(
     Math.min(240, Math.max(40, Number(bpm) || 90))
   )
+  const [speed, setSpeed] = useState(1)
+  const [loopEnabled, setLoopEnabled] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [elapsedBeat, setElapsedBeat] = useState(0)
   const [activeEvent, setActiveEvent] = useState(null)
@@ -107,7 +143,8 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
   const startBeatRef = useRef(0)
   const elapsedBeatRef = useRef(0)
   const nextEventIndexRef = useRef(0)
-  const activeUntilBeatRef = useRef(0)
+  const activeBpmRef = useRef(90)
+  const loopRef = useRef(false)
 
   const selectedSection = sectionsWithTabs.find(
     section => section.id === selectedSectionId
@@ -118,11 +155,13 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
       .filter(tab => tab.section_id === selectedSectionId)
       .sort((a, b) => {
         const barDifference =
-          Number(a.bar_number || 0) - Number(b.bar_number || 0)
+          Number(a.bar_number || 0) -
+          Number(b.bar_number || 0)
 
         if (barDifference !== 0) return barDifference
 
-        return Number(a.position || 0) - Number(b.position || 0)
+        return Number(a.position || 0) -
+          Number(b.position || 0)
       }),
     [tabs, selectedSectionId]
   )
@@ -140,6 +179,8 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
       ...events.map(event => event.beat + event.duration)
     )
   }, [events])
+
+  const effectiveBpm = Math.round(tempo * speed)
 
   useEffect(() => {
     const engine = new GuitarAudioEngine()
@@ -165,6 +206,10 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
     setTempo(Math.min(240, Math.max(40, Number(bpm) || 90)))
   }, [bpm])
 
+  useEffect(() => {
+    loopRef.current = loopEnabled
+  }, [loopEnabled])
+
   const clearTimer = () => {
     if (timerRef.current) {
       window.clearInterval(timerRef.current)
@@ -176,6 +221,17 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
     engineRef.current?.stopAll()
   }
 
+  const getCurrentBeat = () => {
+    if (!playing) return elapsedBeatRef.current
+
+    const millisecondsPerBeat =
+      60000 / activeBpmRef.current
+
+    return startBeatRef.current +
+      (performance.now() - startedAtRef.current) /
+      millisecondsPerBeat
+  }
+
   const resetPlayback = () => {
     clearTimer()
     stopAudio()
@@ -183,7 +239,6 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
     startBeatRef.current = 0
     elapsedBeatRef.current = 0
     nextEventIndexRef.current = 0
-    activeUntilBeatRef.current = 0
 
     setElapsedBeat(0)
     setActiveEvent(null)
@@ -209,12 +264,13 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
         return
       }
 
-      // Database: senar 1 = high E, senar 6 = low E.
-      // Audio engine: index 0 = low E, index 5 = high E.
       const stringIndex = 6 - stringNumber
 
-      engine.playString(stringIndex, fret, 0.78).catch(error => {
+      Promise.resolve(
+        engine.playString(stringIndex, fret, 0.78)
+      ).catch(error => {
         console.error('Gagal memainkan nada gitar:', error)
+
         setAudioError(
           'Sampel suara gagal dimuat. Periksa koneksi dan file sampel gitar.'
         )
@@ -225,18 +281,19 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
   const pausePlayback = () => {
     if (!playing) return
 
-    const millisecondsPerBeat = 60000 / tempo
-    const currentBeat =
-      startBeatRef.current +
-      (performance.now() - startedAtRef.current) / millisecondsPerBeat
+    const currentBeat = Math.min(
+      getCurrentBeat(),
+      totalBeats
+    )
 
-    elapsedBeatRef.current = Math.min(currentBeat, totalBeats)
+    elapsedBeatRef.current = currentBeat
+    startBeatRef.current = currentBeat
 
     clearTimer()
     stopAudio()
 
-    setElapsedBeat(elapsedBeatRef.current)
-    setActiveEvent(null)
+    setElapsedBeat(currentBeat)
+    setActiveEvent(findActiveEvent(events, currentBeat))
     setPlaying(false)
   }
 
@@ -249,67 +306,80 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
       await engineRef.current.resume()
     } catch (error) {
       console.error('Audio tidak dapat dijalankan:', error)
-      setAudioError('Audio tidak dapat dijalankan. Coba tekan Play kembali.')
+      setAudioError(
+        'Audio tidak dapat dijalankan. Coba tekan Play kembali.'
+      )
       return
     }
 
-    if (elapsedBeatRef.current >= totalBeats) {
+    let startBeat = elapsedBeatRef.current
+
+    if (startBeat >= totalBeats) {
+      startBeat = 0
       elapsedBeatRef.current = 0
-      startBeatRef.current = 0
-      nextEventIndexRef.current = 0
       setElapsedBeat(0)
     }
 
-    const startBeat = elapsedBeatRef.current
-    const millisecondsPerBeat = 60000 / tempo
+    const playbackBpm = effectiveBpm
+    const millisecondsPerBeat = 60000 / playbackBpm
 
+    activeBpmRef.current = playbackBpm
     startBeatRef.current = startBeat
     startedAtRef.current = performance.now()
 
-    // Lewati event yang sudah dimainkan sebelum Pause.
-    while (
-      nextEventIndexRef.current < events.length &&
-      events[nextEventIndexRef.current].beat < startBeat - 0.001
-    ) {
-      nextEventIndexRef.current += 1
+    nextEventIndexRef.current = events.findIndex(
+      event => event.beat >= startBeat - 0.001
+    )
+
+    if (nextEventIndexRef.current < 0) {
+      nextEventIndexRef.current = events.length
     }
 
     setPlaying(true)
 
     timerRef.current = window.setInterval(() => {
-      const currentBeat =
-        startBeat +
-        (performance.now() - startedAtRef.current) / millisecondsPerBeat
+      let currentBeat =
+        startBeatRef.current +
+        (performance.now() - startedAtRef.current) /
+        millisecondsPerBeat
+
+      if (currentBeat >= totalBeats) {
+        if (loopRef.current) {
+          currentBeat = currentBeat % totalBeats
+
+          startBeatRef.current = 0
+          startedAtRef.current = performance.now()
+
+          nextEventIndexRef.current = 0
+          stopAudio()
+        } else {
+          clearTimer()
+          stopAudio()
+
+          elapsedBeatRef.current = totalBeats
+          setElapsedBeat(totalBeats)
+          setActiveEvent(null)
+          setPlaying(false)
+          return
+        }
+      }
 
       elapsedBeatRef.current = currentBeat
-      setElapsedBeat(Math.min(currentBeat, totalBeats))
+
+      setElapsedBeat(currentBeat)
 
       while (
         nextEventIndexRef.current < events.length &&
-        events[nextEventIndexRef.current].beat <= currentBeat
+        events[nextEventIndexRef.current].beat <=
+          currentBeat + 0.001
       ) {
         const event = events[nextEventIndexRef.current]
 
         playEvent(event)
-        setActiveEvent(event)
-        activeUntilBeatRef.current = event.beat + event.duration
-
         nextEventIndexRef.current += 1
       }
 
-      if (currentBeat > activeUntilBeatRef.current) {
-        setActiveEvent(null)
-      }
-
-      if (currentBeat >= totalBeats) {
-        clearTimer()
-        stopAudio()
-
-        elapsedBeatRef.current = totalBeats
-        setElapsedBeat(totalBeats)
-        setActiveEvent(null)
-        setPlaying(false)
-      }
+      setActiveEvent(findActiveEvent(events, currentBeat))
     }, 20)
   }
 
@@ -336,6 +406,42 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
     if (Number.isFinite(value)) {
       setTempo(Math.min(240, Math.max(40, value)))
     }
+  }
+
+  const handleSeek = event => {
+    const value = Math.max(
+      0,
+      Math.min(totalBeats, Number(event.target.value))
+    )
+
+    if (playing) {
+      pausePlayback()
+    }
+
+    clearTimer()
+    stopAudio()
+
+    elapsedBeatRef.current = value
+    startBeatRef.current = value
+
+    nextEventIndexRef.current = events.findIndex(
+      item => item.beat >= value - 0.001
+    )
+
+    if (nextEventIndexRef.current < 0) {
+      nextEventIndexRef.current = events.length
+    }
+
+    setElapsedBeat(value)
+    setActiveEvent(findActiveEvent(events, value))
+    setPlaying(false)
+  }
+
+  const handleLoopToggle = () => {
+    setLoopEnabled(current => {
+      loopRef.current = !current
+      return !current
+    })
   }
 
   const progress = totalBeats > 0
@@ -387,13 +493,14 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
         </label>
 
         <label className="fretboard-player-tempo">
-          <span>Tempo (BPM)</span>
+          <span>Tempo Dasar</span>
           <div>
             <input
               type="number"
               min="40"
               max="240"
               value={tempo}
+              disabled={playing}
               onChange={handleTempoChange}
             />
             <span>BPM</span>
@@ -429,6 +536,55 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
         </div>
       )}
 
+      <div className="fretboard-player-practice">
+        <div className="fretboard-practice-heading">
+          <div>
+            <Gauge size={17} />
+            <strong>Slow Practice</strong>
+          </div>
+          <span>
+            {effectiveBpm} BPM efektif
+          </span>
+        </div>
+
+        <div className="fretboard-speed-options">
+          {SPEED_OPTIONS.map(option => (
+            <button
+              key={option.value}
+              type="button"
+              className={
+                speed === option.value
+                  ? 'fretboard-speed-button active'
+                  : 'fretboard-speed-button'
+              }
+              disabled={playing}
+              onClick={() => setSpeed(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="fretboard-practice-footer">
+          <span>
+            Kecepatan latihan dikalikan dengan tempo dasar.
+          </span>
+
+          <button
+            type="button"
+            className={
+              loopEnabled
+                ? 'fretboard-loop-button active'
+                : 'fretboard-loop-button'
+            }
+            onClick={handleLoopToggle}
+          >
+            <Repeat size={15} />
+            {loopEnabled ? 'Loop Aktif' : 'Loop Mati'}
+          </button>
+        </div>
+      </div>
+
       <div className="fretboard-player-visual">
         <div className="fretboard-player-visual-heading">
           <div>
@@ -454,7 +610,13 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
             aria-label="Fretboard gitar enam senar dengan posisi nada aktif"
           >
             <defs>
-              <linearGradient id="fretboard-wood" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient
+                id="fretboard-wood"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
                 <stop offset="0%" stopColor="#60432f" />
                 <stop offset="50%" stopColor="#493326" />
                 <stop offset="100%" stopColor="#35251f" />
@@ -645,27 +807,59 @@ export default function FretboardPlayer({ sections = [], tabs = [], bpm = 90 }) 
               ))
             ) : (
               <span className="fretboard-player-waiting">
-                {playing ? 'Menunggu nada berikutnya...' : 'Tekan Play untuk memulai.'}
+                {playing
+                  ? 'Menunggu nada berikutnya...'
+                  : 'Tekan Play untuk memulai.'}
               </span>
             )}
           </div>
         </div>
       </div>
 
-      <div className="fretboard-player-progress">
-        <div className="fretboard-progress-track">
-          <div style={{ width: `${progress}%` }} />
+      <div className="fretboard-player-timeline">
+        <div className="fretboard-timeline-heading">
+          <span>Timeline Pemutaran</span>
+          <strong>
+            {elapsedBeat.toFixed(1)} / {totalBeats.toFixed(1)} beat
+          </strong>
         </div>
 
+        <input
+          className="fretboard-seek-slider"
+          type="range"
+          min="0"
+          max={Math.max(totalBeats, 0.1)}
+          step="0.05"
+          value={Math.min(elapsedBeat, totalBeats)}
+          onChange={handleSeek}
+          disabled={!events.length}
+          aria-label="Geser posisi pemutaran lagu"
+        />
+
         <div className="fretboard-progress-labels">
-          <span>{Math.floor(elapsedBeat)} beat</span>
-          <span>{Math.ceil(totalBeats)} beat</span>
+          <span>Awal</span>
+          <span>Akhir</span>
         </div>
+
+        <div className="fretboard-player-progress">
+          <div className="fretboard-progress-track">
+            <div style={{ width: `${progress}%` }} />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="fretboard-restart-button"
+          onClick={resetPlayback}
+        >
+          <SkipBack size={14} />
+          Kembali ke awal
+        </button>
       </div>
 
       <p className="fretboard-player-footnote">
-        Penanda fret menunjukkan nada yang sedang dimainkan. Posisi tablature
-        dibaca berdasarkan bar dan posisi; setiap bar menggunakan asumsi 4 ketuk.
+        Penanda fret mengikuti tablatur. Setiap bar menggunakan asumsi
+        4 ketuk. Ubah tempo dan kecepatan ketika pemutaran dijeda.
       </p>
     </section>
   )
