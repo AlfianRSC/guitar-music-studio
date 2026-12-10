@@ -1,4 +1,4 @@
-import SoundEngine from './components/SoundEngine'
+import PracticeRoom from './components/PracticeRoom'
 import { useState } from 'react'
 import {
   Activity, AudioLines, BookOpen, ChevronRight, CircleHelp, Clock3,
@@ -126,7 +126,8 @@ function Dashboard({ onNavigate }) {
   )
 }
 
-function SimplePage({ page }) {if (page === 'latihan') return <SoundEngine />
+function SimplePage({ page }) {
+  if (page === 'latihan') return <PracticeRoom />
   const content = {
     latihan: { icon: Target, eyebrow: 'PRACTICE ROOM', title: 'Ruang Latihan', desc: 'Area latihan gitar akan dikembangkan di tahap berikutnya. Di sini nantinya tersedia fretboard interaktif, chord, rhythm trainer, tuner, dan metronome.' },
     perpustakaan: { icon: BookOpen, eyebrow: 'YOUR LIBRARY', title: 'Perpustakaan', desc: 'Kumpulan referensi chord, tangga nada, progresi, dan materi belajar akan disimpan di sini.' },

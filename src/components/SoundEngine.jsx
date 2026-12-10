@@ -1,3 +1,4 @@
+
 import './SoundEngine.css'
 import { useEffect, useRef, useState } from 'react'
 import { GuitarAudioEngine } from '../audio/GuitarAudioEngine'
@@ -11,25 +12,33 @@ const strings = [
   { name: 'e', label: 'Senar 1', frequency: '329.63 Hz' },
 ]
 
+const frets = Array.from({ length: 13 }, (_, i) => i)
+
 export default function SoundEngine() {
   const engine = useRef(null)
   const [fret, setFret] = useState(0)
   const [volume, setVolume] = useState(65)
   const [status, setStatus] = useState('Siap dimainkan')
   const [error, setError] = useState('')
+  const [activeString, setActiveString] = useState(null)
+  const [activeFret, setActiveFret] = useState(null)
 
   useEffect(() => {
     engine.current = new GuitarAudioEngine()
-
     return () => engine.current?.dispose()
   }, [])
 
-  const playString = async (index) => {
+  const playString = async (index, selectedFret = fret) => {
     try {
       setError('')
+      setFret(selectedFret)
+      setActiveString(index)
+      setActiveFret(selectedFret)
       engine.current.setVolume(volume / 100)
-      await engine.current.playString(index, fret)
-      setStatus(`${strings[index].label} · fret ${fret}`)
+
+      await engine.current.playString(index, selectedFret)
+
+      setStatus(`${strings[index].label} · fret ${selectedFret}`)
     } catch (err) {
       setError(err.message)
       setStatus('Audio tidak tersedia')
@@ -40,25 +49,112 @@ export default function SoundEngine() {
     <div className="sound-engine">
       <div className="sound-title">
         <span>GUITAR SOUND ENGINE</span>
-        <h1>Uji Suara Gitar</h1>
-        <p>Standard tuning · E A D G B E</p>
+        <h1>Guitar Studio</h1>
+        <p>Sentuh senar atau fret untuk memainkan gitar.</p>
       </div>
 
       <div className="sound-card">
-        <h2>Senar gitar</h2>
+        <div className="guitar-heading">
+          <div>
+            <h2>Interactive Guitar</h2>
+            <p>Standard tuning · E A D G B E</p>
+          </div>
+          <span className="guitar-live">● READY</span>
+        </div>
 
-        {strings.map((string, index) => (
-          <button
-            key={string.label}
-            className="string-button"
-            onClick={() => playString(index)}
-          >
-            <strong>{string.name}</strong>
-            <span>{string.label}</span>
-            <small>{string.frequency}</small>
-            <span>▶</span>
-          </button>
-        ))}
+        <div className="guitar-scroll">
+          <div className="guitar">
+            <div className="guitar-head">
+              <div className="head-tip" />
+              <div className="head-wood">
+                {strings.map((string, i) => (
+                  <div className="tuning-peg" key={i}>
+                    <span />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="fretboard">
+              <div className="fret-numbers">
+                {frets.map((number) => (
+                  <span key={number}>
+                    {number === 0 ? 'OPEN' : number}
+                  </span>
+                ))}
+              </div>
+
+              <div className="fretboard-wood">
+                {[3, 5, 7, 9, 12].map((number) => (
+                  <span
+                    key={number}
+                    className={`fret-marker marker-${number}`}
+                  />
+                ))}
+
+                {strings.map((string, stringIndex) => (
+                  <div className="guitar-string-row" key={string.label}>
+                    <div className="string-label">
+                      {string.name}
+                    </div>
+
+                    {frets.map((fretNumber) => (
+                      <button
+                        key={fretNumber}
+                        className={[
+                          'fret-cell',
+                          fretNumber === 0 ? 'open-fret' : '',
+                          activeString === stringIndex &&
+                          activeFret === fretNumber
+                            ? 'string-active'
+                            : '',
+                        ].join(' ')}
+                        onClick={() => playString(stringIndex, fretNumber)}
+                        aria-label={`${string.label}, fret ${fretNumber}`}
+                        title={`${string.label} - fret ${fretNumber}`}
+                      >
+                        <span
+                          className={`string-wire wire-${stringIndex}`}
+                        />
+                        {activeString === stringIndex &&
+                          activeFret === fretNumber && (
+                            <span className="finger-marker" />
+                          )}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="guitar-body">
+              <div className="body-neck" />
+              <div className="sound-hole">
+                <div />
+              </div>
+              <div className="bridge" />
+              <div className="body-detail" />
+            </div>
+          </div>
+        </div>
+
+        <div className="guitar-hint">
+          <span>← Kepala gitar</span>
+          <span>Sentuh posisi fret untuk memetik senar</span>
+          <span>Badan gitar →</span>
+        </div>
+
+        <div className="selected-note">
+          <div>
+            <small>POSISI TERPILIH</small>
+            <strong>
+              {activeString !== null
+                ? `${strings[activeString].label} · Fret ${activeFret}`
+                : `Fret ${fret}`}
+            </strong>
+          </div>
+          <span>♫</span>
+        </div>
 
         <div className="sound-control">
           <label>Posisi fret: {fret}</label>
@@ -84,8 +180,27 @@ export default function SoundEngine() {
           />
         </div>
 
+        <div className="quick-strings">
+          <h3>Petik senar langsung</h3>
+          <div className="quick-string-grid">
+            {strings.map((string, index) => (
+              <button
+                key={string.label}
+                onClick={() => playString(index)}
+                className={
+                  activeString === index ? 'quick-active' : ''
+                }
+              >
+                <strong>{string.name}</strong>
+                <span>{string.label}</span>
+                <small>{string.frequency}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <p className="sound-status">{status}</p>
-        {error && <p role="alert">{error}</p>}
+        {error && <p className="sound-error" role="alert">{error}</p>}
       </div>
     </div>
   )

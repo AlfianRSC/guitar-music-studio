@@ -1,8 +1,10 @@
 
 .sound-engine {
-  max-width: 850px;
+  width: 100%;
+  max-width: 1100px;
   margin: auto;
   color: #e8f0ed;
+  min-width: 0;
 }
 
 .sound-title {
@@ -20,54 +22,343 @@
   margin: 12px 0;
 }
 
-.sound-title p {
+.sound-title p,
+.guitar-heading p {
   color: #8da29b;
   font-size: 12px;
+  margin-top: 6px;
 }
 
 .sound-card {
   background: #142427;
   border: 1px solid rgba(193,220,211,.1);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 22px;
+  overflow: hidden;
 }
 
-.sound-card h2 {
-  font-size: 16px;
-  margin-bottom: 18px;
-}
-
-.string-button {
-  display: grid;
-  grid-template-columns: 35px 1fr 100px 30px;
+.guitar-heading {
+  display: flex;
   align-items: center;
-  width: 100%;
-  padding: 14px;
-  margin-bottom: 8px;
-  border: 1px solid rgba(193,220,211,.1);
-  border-radius: 8px;
-  background: #102023;
-  color: #e8f0ed;
-  text-align: left;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 25px;
 }
 
-.string-button:hover {
-  border-color: #9ce4c8;
+.guitar-heading h2 {
+  font-size: 17px;
 }
 
-.string-button strong {
+.guitar-live {
   color: #9ce4c8;
-  font-size: 19px;
+  font-size: 10px;
+  letter-spacing: 1px;
 }
 
-.string-button span,
-.string-button small {
-  font-size: 11px;
+.guitar-scroll {
+  width: 100%;
+  overflow-x: auto;
+  padding: 15px 0 22px;
+  scrollbar-color: #47645b #102023;
 }
 
-.string-button small {
+.guitar {
+  display: flex;
+  align-items: center;
+  min-width: 850px;
+  height: 285px;
+  position: relative;
+  padding-right: 20px;
+}
+
+.guitar-head {
+  width: 105px;
+  height: 185px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+
+.head-wood {
+  width: 78px;
+  height: 180px;
+  background: linear-gradient(90deg, #8a5833, #c38a51, #754323);
+  border: 3px solid #4b3022;
+  border-radius: 42px 12px 12px 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 12px 5px;
+  box-shadow: inset 0 0 12px #3c241b;
+}
+
+.head-tip {
+  position: absolute;
+  left: -8px;
+  width: 18px;
+  height: 35px;
+  background: #b77d47;
+  border-radius: 8px;
+  z-index: -1;
+}
+
+.tuning-peg {
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.tuning-peg span {
+  width: 18px;
+  height: 11px;
+  background: #d2d8d3;
+  border: 2px solid #707b75;
+  border-radius: 50%;
+}
+
+.fretboard {
+  height: 250px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 2;
+}
+
+.fret-numbers {
+  height: 28px;
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  color: #a8b8ae;
+  font-size: 10px;
+  text-align: center;
+  align-items: center;
+}
+
+.fretboard-wood {
+  flex: 1;
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    #3c241b,
+    #795034 30%,
+    #583722 70%,
+    #3c241b
+  );
+  border: 5px solid #30231c;
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  box-shadow: inset 0 0 20px rgba(0,0,0,.5);
+}
+
+.guitar-string-row {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  flex: 1;
+  position: relative;
+  z-index: 2;
+}
+
+.string-label {
+  position: absolute;
+  left: -26px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ce4c8;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fret-cell {
+  border: 0;
+  border-right: 2px solid rgba(220, 218, 194, .65);
+  background: transparent;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  min-width: 0;
+}
+
+.fret-cell:first-of-type {
+  border-left: 4px solid #c9c5a9;
+}
+
+.fret-cell:last-child {
+  border-right: 0;
+}
+
+.fret-cell:hover {
+  background: rgba(156,228,200,.13);
+}
+
+.string-wire {
+  position: absolute;
+  height: 1px;
+  top: 50%;
+  left: 0;
+  right: 0;
+  background: linear-gradient(90deg, #bfc5bd, #f1ead7, #a8aaa1);
+  pointer-events: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+
+.wire-0 { height: 3px; }
+.wire-1 { height: 2.5px; }
+.wire-2 { height: 2px; }
+.wire-3 { height: 1.7px; }
+.wire-4 { height: 1.4px; }
+.wire-5 { height: 1px; }
+
+.string-active .string-wire {
+  background: #9ce4c8;
+  box-shadow: 0 0 9px #9ce4c8;
+  animation: string-vibrate .2s ease-in-out 3;
+}
+
+@keyframes string-vibrate {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-2px); }
+  75% { transform: translateY(2px); }
+}
+
+.finger-marker {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #9ce4c8;
+  border: 2px solid #eafff4;
+  box-shadow: 0 0 12px rgba(156,228,200,.8);
+  pointer-events: none;
+}
+
+.fret-marker {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(230, 216, 180, .7);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.marker-3 { left: 25%; }
+.marker-5 { left: 40.5%; }
+.marker-7 { left: 55.5%; }
+.marker-9 { left: 70%; }
+.marker-12 { left: 94%; }
+
+.guitar-body {
+  width: 100px;
+  height: 245px;
+  position: relative;
+  margin-left: -5px;
+  background: radial-gradient(ellipse at 40% 50%, #d29b60, #a75e2e 65%, #67351f);
+  border: 5px solid #4c2b1b;
+  border-radius: 35% 55% 55% 35%;
+  box-shadow: inset 0 0 20px rgba(0,0,0,.5);
+  flex-shrink: 0;
+}
+
+.body-neck {
+  position: absolute;
+  width: 100px;
+  height: 40px;
+  left: -60px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #593923;
+  border: 2px solid #33231b;
+}
+
+.sound-hole {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #211913;
+  border: 5px solid #d6a66d;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+}
+
+.sound-hole div {
+  width: 42px;
+  height: 42px;
+  border: 2px solid #76502f;
+  border-radius: 50%;
+}
+
+.bridge {
+  position: absolute;
+  width: 12px;
+  height: 55px;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #2b211b;
+  border-radius: 3px;
+}
+
+.body-detail {
+  position: absolute;
+  width: 5px;
+  height: 190px;
+  left: 48px;
+  top: 25px;
+  background: rgba(255,255,255,.08);
+}
+
+.guitar-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #82968e;
+  font-size: 10px;
+  margin: 0 0 20px;
+}
+
+.selected-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: #102023;
+  border: 1px solid rgba(193,220,211,.1);
+  border-radius: 10px;
+}
+
+.selected-note div {
+  display: grid;
+  gap: 5px;
+}
+
+.selected-note small {
   color: #8da29b;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.selected-note strong {
+  color: #9ce4c8;
+  font-size: 16px;
+}
+
+.selected-note > span {
+  font-size: 25px;
+  color: #9ce4c8;
 }
 
 .sound-control {
@@ -86,28 +377,81 @@
   accent-color: #9ce4c8;
 }
 
+.quick-strings {
+  margin-top: 28px;
+}
+
+.quick-strings h3 {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.quick-string-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.quick-string-grid button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  padding: 12px;
+  background: #102023;
+  color: #e8f0ed;
+  border: 1px solid rgba(193,220,211,.1);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.quick-string-grid button:hover,
+.quick-string-grid .quick-active {
+  border-color: #9ce4c8;
+}
+
+.quick-string-grid strong {
+  font-size: 18px;
+  color: #9ce4c8;
+}
+
+.quick-string-grid span,
+.quick-string-grid small {
+  font-size: 10px;
+}
+
+.quick-string-grid small {
+  color: #8da29b;
+}
+
 .sound-status {
   margin-top: 20px;
   color: #9ce4c8;
   font-size: 12px;
 }
 
-@media (max-width: 500px) {
+.sound-error {
+  color: #ff8f8f;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
   .sound-card {
     padding: 14px;
   }
 
-  .string-button {
-    grid-template-columns: 28px 1fr 75px 20px;
-    padding: 12px 8px;
-    gap: 5px;
+  .sound-title h1 {
+    font-size: 25px;
   }
 
-  .string-button small {
+  .guitar {
+    min-width: 780px;
+  }
+
+  .guitar-hint {
     font-size: 9px;
   }
 
-  .sound-title h1 {
-    font-size: 25px;
+  .quick-string-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

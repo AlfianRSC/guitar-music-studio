@@ -1,0 +1,79 @@
+
+.practice-room {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.practice-heading {
+  margin-bottom: 24px;
+}
+
+.practice-heading h1 {
+  color: #e8f0ed;
+  font-size: 30px;
+  margin: 10px 0;
+}
+
+.practice-heading p {
+  color: #8da29b;
+  font-size: 13px;
+}
+
+.practice-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  margin-bottom: 24px;
+  background: #142427;
+  border: 1px solid rgba(193,220,211,.1);
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.practice-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #8da29b;
+  white-space: nowrap;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.practice-tab.active {
+  background: #24413b;
+  color: #9ce4c8;
+}
+
+.practice-panel {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .practice-heading h1 {
+    font-size: 25px;
+  }
+
+  .practice-tabs {
+    gap: 4px;
+  }
+
+  .practice-tab {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .practice-tab svg {
+    width: 15px;
+  }
+}
