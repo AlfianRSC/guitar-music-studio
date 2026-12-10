@@ -1,52 +1,52 @@
 
 .fretboard-player {
-  margin: 24px 0;
+  width: 100%;
   padding: 22px;
-  border: 1px solid rgba(105, 201, 170, .2);
-  border-radius: 15px;
-  background:
-    radial-gradient(circle at 90% 0%, rgba(105, 201, 170, .08), transparent 35%),
-    #151d20;
-  color: #e8efeb;
+  border: 1px solid #293b38;
+  border-radius: 18px;
+  background: #151d20;
+  color: #e5eee9;
+  overflow: hidden;
 }
 
-.fretboard-player-header,
-.fretboard-player-title,
-.fretboard-player-controls,
-.fretboard-player-buttons,
-.fretboard-player-visual-heading,
-.fretboard-player-string-legend,
-.fretboard-player-progress,
-.fretboard-progress-labels {
-  display: flex;
-  align-items: center;
+.fretboard-player * {
+  box-sizing: border-box;
+}
+
+.fretboard-player button,
+.fretboard-player input,
+.fretboard-player select {
+  font: inherit;
 }
 
 .fretboard-player-header {
+  display: flex;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 24px;
 }
 
 .fretboard-player-title {
-  gap: 13px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .fretboard-player-icon {
-  width: 46px;
-  height: 46px;
   display: grid;
   place-items: center;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   color: #69c9aa;
-  background: rgba(105, 201, 170, .12);
+  background: rgba(105, 201, 170, 0.12);
 }
 
-.fretboard-player-eyebrow,
-.fretboard-player-visual-heading > div:first-child > span,
-.fretboard-player-active-label {
+.fretboard-player-eyebrow {
   display: block;
+  margin-bottom: 6px;
   color: #69c9aa;
   font-size: 10px;
   font-weight: 800;
@@ -54,14 +54,14 @@
 }
 
 .fretboard-player-title h3 {
-  margin: 4px 0;
-  color: #f1f5f3;
-  font-size: 19px;
+  margin: 0;
+  color: #f0f5f1;
+  font-size: 21px;
 }
 
 .fretboard-player-title p {
-  margin: 0;
-  color: #8e9c96;
+  margin: 6px 0 0;
+  color: #94a59d;
   font-size: 12px;
 }
 
@@ -69,22 +69,21 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 10px;
-  border: 1px solid rgba(105, 201, 170, .22);
-  border-radius: 20px;
-  color: #85d8bd;
-  background: rgba(105, 201, 170, .07);
+  padding: 8px 11px;
+  border: 1px solid #345247;
+  border-radius: 30px;
+  color: #8ed9bd;
+  background: #1b3029;
   font-size: 11px;
   white-space: nowrap;
 }
 
 .fretboard-player-controls {
-  flex-wrap: wrap;
-  gap: 15px;
-  padding: 15px;
-  border: 1px solid rgba(255, 255, 255, .06);
-  border-radius: 11px;
-  background: rgba(0, 0, 0, .14);
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 130px auto;
+  align-items: end;
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
 .fretboard-player-section-select,
@@ -92,44 +91,25 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-}
-
-.fretboard-player-section-select {
-  flex: 1;
-  min-width: 170px;
-}
-
-.fretboard-player-section-select > span,
-.fretboard-player-tempo > span {
-  color: #a6b2ac;
-  font-size: 11px;
-  font-weight: 700;
+  color: #aebdb5;
+  font-size: 12px;
 }
 
 .fretboard-player-section-select select,
 .fretboard-player-tempo input {
-  height: 38px;
-  padding: 0 11px;
-  border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 7px;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #354842;
+  border-radius: 9px;
   outline: none;
-  background: #202a2d;
-  color: #e9f0ec;
-  font: inherit;
+  color: #e5eee9;
+  background: #1d2928;
 }
 
 .fretboard-player-section-select select:focus,
 .fretboard-player-tempo input:focus {
   border-color: #69c9aa;
-}
-
-.fretboard-player-tempo input {
-  width: 82px;
-}
-
-.fretboard-player-tempo input:disabled {
-  opacity: .55;
-  cursor: not-allowed;
 }
 
 .fretboard-player-tempo > div {
@@ -138,205 +118,332 @@
   gap: 8px;
 }
 
+.fretboard-player-tempo input {
+  min-width: 0;
+}
+
 .fretboard-player-tempo > div > span {
-  color: #8e9c96;
-  font-size: 11px;
+  color: #8da198;
 }
 
 .fretboard-player-buttons {
-  align-self: flex-end;
+  display: flex;
   gap: 8px;
 }
 
-.fretboard-player-buttons button {
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 15px;
-  border-radius: 7px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 800;
-  transition: .18s ease;
-}
-
-.fretboard-play-button {
-  border: 1px solid #69c9aa;
-  background: #69c9aa;
-  color: #10231e;
-}
-
-.fretboard-play-button:hover:not(:disabled) {
-  background: #83dfc0;
-}
-
-.fretboard-stop-button {
-  border: 1px solid rgba(255, 255, 255, .15);
-  background: #283336;
-  color: #dce5e0;
-}
-
-.fretboard-stop-button:hover {
-  background: #354347;
-}
-
-.fretboard-player-buttons button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-.fretboard-player-error {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 13px;
-  padding: 11px;
-  border: 1px solid rgba(255, 115, 115, .25);
-  border-radius: 8px;
-  background: rgba(255, 80, 80, .07);
-  color: #ffaaaa;
-  font-size: 12px;
-}
-
-/* Slow Practice */
-
-.fretboard-player-practice {
-  margin-top: 15px;
-  padding: 15px;
-  border: 1px solid rgba(105, 201, 170, .16);
-  border-radius: 11px;
-  background: rgba(105, 201, 170, .045);
-}
-
-.fretboard-practice-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.fretboard-practice-heading > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #69c9aa;
-}
-
-.fretboard-practice-heading strong {
-  color: #e6f0eb;
-  font-size: 12px;
-}
-
-.fretboard-practice-heading > span {
-  color: #8dd8bd;
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.fretboard-speed-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 13px;
-}
-
-.fretboard-speed-button {
-  min-width: 65px;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 7px;
-  background: #202a2d;
-  color: #aab8b0;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: .18s ease;
-}
-
-.fretboard-speed-button:hover:not(:disabled) {
-  border-color: rgba(105, 201, 170, .5);
-  color: #8de2c3;
-}
-
-.fretboard-speed-button.active {
-  border-color: #69c9aa;
-  background: rgba(105, 201, 170, .16);
-  color: #8de2c3;
-}
-
-.fretboard-speed-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
-
-.fretboard-practice-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.fretboard-practice-footer > span {
-  color: #819089;
-  font-size: 10px;
-}
-
+.fretboard-player-buttons button,
+.fretboard-speed-button,
 .fretboard-loop-button,
 .fretboard-restart-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 33px;
-  padding: 0 11px;
-  border: 1px solid rgba(255, 255, 255, .13);
-  border-radius: 7px;
-  background: #202a2d;
-  color: #aab8b0;
-  font-size: 10px;
-  font-weight: 800;
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
   cursor: pointer;
-  transition: .18s ease;
+  transition: background .2s, border-color .2s, opacity .2s;
 }
 
-.fretboard-loop-button:hover,
-.fretboard-restart-button:hover {
+.fretboard-play-button {
+  color: #10231e;
+  background: #69c9aa;
+  font-weight: 800;
+}
+
+.fretboard-play-button:hover {
+  background: #83dfbf;
+}
+
+.fretboard-stop-button {
+  color: #e3aaa4;
+  border-color: #63413e !important;
+  background: #302321;
+}
+
+.fretboard-stop-button:hover {
+  background: #452c29;
+}
+
+.fretboard-player-buttons button:disabled,
+.fretboard-speed-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.fretboard-player-error {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #70423d;
+  border-radius: 9px;
+  color: #ffb1a8;
+  background: #382321;
+  font-size: 12px;
+}
+
+.fretboard-player-practice {
+  margin-bottom: 20px;
+  padding: 15px;
+  border: 1px solid #2b403a;
+  border-radius: 12px;
+  background: #1a2524;
+}
+
+.fretboard-practice-heading,
+.fretboard-practice-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.fretboard-practice-heading {
+  justify-content: space-between;
+  color: #dce9e2;
+  font-size: 13px;
+}
+
+.fretboard-practice-heading > div svg {
+  color: #69c9aa;
+}
+
+.fretboard-practice-heading > span {
+  color: #8ed9bd;
+  font-size: 12px;
+}
+
+.fretboard-speed-options {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.fretboard-speed-button {
+  min-width: 65px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border-color: #3a4a44;
+  color: #b6c5bd;
+  background: #202e2b;
+  font-size: 12px;
+}
+
+.fretboard-speed-button:hover {
   border-color: #69c9aa;
-  color: #8de2c3;
+}
+
+.fretboard-speed-button.active {
+  border-color: #69c9aa;
+  color: #10231e;
+  background: #69c9aa;
+  font-weight: 800;
+}
+
+.fretboard-practice-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 13px;
+  color: #84968d;
+  font-size: 11px;
+}
+
+.fretboard-loop-button {
+  min-height: 32px;
+  padding: 6px 10px;
+  border-color: #3b4b44;
+  color: #aebdb5;
+  background: #202b28;
+  font-size: 11px;
 }
 
 .fretboard-loop-button.active {
   border-color: #69c9aa;
-  background: rgba(105, 201, 170, .15);
-  color: #8de2c3;
+  color: #8ed9bd;
+  background: #20372e;
 }
 
-/* Fretboard */
+.fretboard-chord-panel {
+  margin-bottom: 20px;
+  padding: 17px;
+  border: 1px solid #2c423a;
+  border-radius: 13px;
+  background: #1a2623;
+}
+
+.fretboard-chord-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  color: #69c9aa;
+}
+
+.fretboard-chord-panel-heading h4 {
+  margin: 0;
+  color: #e7f0ea;
+  font-size: 15px;
+}
+
+.fretboard-active-chord {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 190px;
+}
+
+.fretboard-active-chord-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 125px;
+}
+
+.fretboard-active-chord-info > span {
+  color: #8ed9bd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.fretboard-active-chord-info > strong {
+  color: #f1f7f3;
+  font-size: 42px;
+  line-height: 1.1;
+}
+
+.fretboard-active-chord-info small {
+  color: #98aaa1;
+  font-size: 11px;
+}
+
+.fretboard-chord-diagram {
+  width: 180px;
+  max-width: 100%;
+  text-align: center;
+}
+
+.fretboard-chord-diagram svg {
+  display: block;
+  width: 100%;
+  max-height: 195px;
+}
+
+.fretboard-chord-diagram-caption {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px;
+  color: #82948b;
+  font-size: 10px;
+}
+
+.fretboard-chord-no-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  color: #91a49a;
+  text-align: center;
+}
+
+.fretboard-chord-no-diagram strong {
+  color: #d9e5de;
+  font-size: 13px;
+}
+
+.fretboard-chord-no-diagram span {
+  font-size: 11px;
+}
+
+.fretboard-chord-empty {
+  padding: 22px 10px;
+  color: #91a49a;
+  font-size: 12px;
+  text-align: center;
+}
+
+.fretboard-chord-progression {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #30433b;
+}
+
+.fretboard-chord-progression > span {
+  color: #8da197;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.fretboard-chord-progression > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fretboard-progression-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 62px;
+  padding: 9px 12px;
+  border: 1px solid #35463e;
+  border-radius: 8px;
+  color: #b7c6bd;
+  background: #202c28;
+}
+
+.fretboard-progression-item strong {
+  font-size: 14px;
+}
+
+.fretboard-progression-item small {
+  color: #82958b;
+  font-size: 10px;
+}
+
+.fretboard-progression-item.active {
+  border-color: #69c9aa;
+  color: #8ee0bf;
+  background: #243b32;
+}
 
 .fretboard-player-visual {
-  margin-top: 18px;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, .07);
-  border-radius: 11px;
-  background: #101719;
+  border: 1px solid #2c4039;
+  border-radius: 13px;
+  background: #192321;
 }
 
 .fretboard-player-visual-heading {
+  display: flex;
   justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 12px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
 }
 
-.fretboard-player-visual-heading > div:first-child > strong {
-  display: block;
-  margin-top: 4px;
-  color: #eaf2ed;
+.fretboard-player-visual-heading > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fretboard-player-visual-heading span {
+  color: #82978d;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.fretboard-player-visual-heading strong {
+  color: #e1eee6;
   font-size: 14px;
 }
 
@@ -344,30 +451,33 @@
   display: flex;
   align-items: baseline;
   gap: 5px;
-  color: #8e9c96;
-  font-size: 11px;
 }
 
 .fretboard-player-position strong {
   color: #69c9aa;
-  font-size: 21px;
-  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+}
+
+.fretboard-player-position span {
+  color: #91a39a;
+  font-size: 11px;
+  letter-spacing: 0;
 }
 
 .fretboard-scroll {
   width: 100%;
   overflow-x: auto;
-  overflow-y: hidden;
-  border-radius: 8px;
-  scrollbar-color: #53635c #1b2525;
+  padding-bottom: 6px;
+  scrollbar-color: #496158 #202a27;
   scrollbar-width: thin;
 }
 
 .fretboard-svg {
   display: block;
   width: 100%;
-  min-width: 850px;
+  min-width: 760px;
   height: auto;
+  overflow: visible;
 }
 
 .fretboard-active-note {
@@ -390,126 +500,205 @@
   }
 }
 
-.fretboard-player-string-legend {
+/* PREVIEW NADA BERIKUTNYA */
+
+.fretboard-upcoming-note {
+  fill: rgba(245, 196, 107, 0.16);
+  stroke: #f5c46b;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+  filter: drop-shadow(0 0 6px rgba(245, 196, 107, 0.55));
+  animation: fretboard-upcoming-glow .9s ease-in-out infinite alternate;
+}
+
+.fretboard-upcoming-note-text {
+  fill: #ffe0a0;
+  pointer-events: none;
+}
+
+@keyframes fretboard-upcoming-glow {
+  from {
+    opacity: .55;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.fretboard-note-marker-legend {
+  display: flex;
   flex-wrap: wrap;
-  gap: 8px 15px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 4px;
+  color: #aebdb5;
+  font-size: 12px;
+}
+
+.fretboard-note-marker-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fretboard-note-marker-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.fretboard-marker-active {
+  background: #69e0b7;
+  box-shadow: 0 0 7px rgba(105, 224, 183, .75);
+}
+
+.fretboard-marker-upcoming {
+  border: 2px dashed #f5c46b;
+  background: rgba(245, 196, 107, .2);
+}
+
+.fretboard-player-string-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 10px;
+  color: #91a39a;
+  font-size: 10px;
 }
 
 .fretboard-player-string-legend span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #87968f;
-  font-size: 10px;
 }
 
 .fretboard-player-string-legend strong {
-  display: inline-grid;
+  display: grid;
+  place-items: center;
   width: 19px;
   height: 19px;
-  place-items: center;
   border-radius: 50%;
-  background: #293936;
-  color: #8ee0c2;
-  font-size: 10px;
+  color: #dcebe3;
+  background: #34453e;
 }
 
 .fretboard-player-active {
   margin-top: 17px;
-  padding-top: 13px;
-  border-top: 1px solid rgba(255, 255, 255, .07);
+  padding-top: 14px;
+  border-top: 1px solid #2e4039;
+}
+
+.fretboard-player-active-label,
+.fretboard-player-upcoming-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #8ed9bd;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
 .fretboard-player-note-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 9px;
 }
 
-.fretboard-note-chip {
+.fretboard-note-chip,
+.fretboard-upcoming-chip {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-width: 75px;
-  padding: 8px 11px;
-  border: 1px solid rgba(105, 201, 170, .28);
+  gap: 4px;
+  min-width: 90px;
+  padding: 9px 11px;
+  border: 1px solid #3d6556;
   border-radius: 8px;
-  background: rgba(105, 201, 170, .09);
-  color: #8de2c3;
-  font-size: 15px;
+  color: #a3ebcf;
+  background: #20382f;
+  font-size: 14px;
   font-weight: 800;
 }
 
-.fretboard-note-chip small {
-  color: #91a29a;
-  font-size: 9px;
-  font-weight: 500;
+.fretboard-note-chip small,
+.fretboard-upcoming-chip small {
+  color: #91a69b;
+  font-size: 10px;
+  font-weight: 400;
 }
 
 .fretboard-player-waiting {
-  color: #819089;
-  font-size: 11px;
+  color: #879990;
+  font-size: 12px;
 }
 
-/* Timeline */
+.fretboard-player-upcoming {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px dashed #65583c;
+}
+
+.fretboard-player-upcoming-label {
+  color: #f5c46b;
+}
+
+.fretboard-upcoming-chip {
+  border-color: #806b3e;
+  color: #ffdf9e;
+  background: #382f20;
+}
+
+.fretboard-upcoming-chip small {
+  color: #c0a875;
+}
 
 .fretboard-player-timeline {
-  margin-top: 17px;
-  padding: 14px;
-  border: 1px solid rgba(255, 255, 255, .07);
-  border-radius: 10px;
-  background: rgba(0, 0, 0, .13);
+  margin-top: 19px;
+  padding: 16px;
+  border: 1px solid #2b4039;
+  border-radius: 12px;
+  background: #1a2523;
 }
 
 .fretboard-timeline-heading {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   gap: 12px;
-  margin-bottom: 10px;
-}
-
-.fretboard-timeline-heading span {
-  color: #a9b7af;
-  font-size: 11px;
-  font-weight: 700;
+  color: #a9b9b0;
+  font-size: 12px;
 }
 
 .fretboard-timeline-heading strong {
-  color: #69c9aa;
-  font-size: 11px;
+  color: #8ed9bd;
   font-variant-numeric: tabular-nums;
 }
 
 .fretboard-seek-slider {
   display: block;
   width: 100%;
-  height: 6px;
-  margin: 12px 0;
-  border-radius: 10px;
+  margin: 15px 0 7px;
   accent-color: #69c9aa;
   cursor: pointer;
 }
 
-.fretboard-seek-slider:disabled {
-  opacity: .4;
-  cursor: not-allowed;
+.fretboard-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #82948b;
+  font-size: 10px;
 }
 
 .fretboard-player-progress {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  margin-top: 10px;
+  margin-top: 13px;
 }
 
 .fretboard-progress-track {
+  width: 100%;
   height: 5px;
   overflow: hidden;
   border-radius: 10px;
-  background: #293436;
+  background: #34443d;
 }
 
 .fretboard-progress-track > div {
@@ -519,304 +708,88 @@
   transition: width .08s linear;
 }
 
-.fretboard-progress-labels {
-  justify-content: space-between;
-  color: #819089;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
+.fretboard-restart-button {
+  min-height: 34px;
+  margin-top: 13px;
+  padding: 7px 11px;
+  border-color: #3a4c43;
+  color: #aabbb1;
+  background: #202d28;
+  font-size: 11px;
 }
 
-.fretboard-restart-button {
-  margin-top: 12px;
+.fretboard-restart-button:hover {
+  border-color: #69c9aa;
+  color: #8ed9bd;
 }
 
 .fretboard-player-footnote {
-  margin: 12px 0 0;
-  color: #788780;
+  margin: 15px 0 0;
+  color: #7f9188;
   font-size: 10px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
-/* Mobile */
+/* RESPONSIVE */
 
 @media (max-width: 650px) {
   .fretboard-player {
     padding: 14px;
+    border-radius: 13px;
   }
 
   .fretboard-player-header {
-    align-items: flex-start;
-  }
-
-  .fretboard-player-sample-badge {
-    font-size: 0;
-    padding: 8px;
-  }
-
-  .fretboard-player-sample-badge svg {
-    width: 16px;
-    height: 16px;
+    flex-direction: column;
+    gap: 13px;
   }
 
   .fretboard-player-title h3 {
-    font-size: 16px;
-  }
-
-  .fretboard-player-title p {
-    max-width: 230px;
-    line-height: 1.5;
+    font-size: 18px;
   }
 
   .fretboard-player-controls {
-    align-items: stretch;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
 
   .fretboard-player-section-select {
-    flex-basis: 100%;
-  }
-
-  .fretboard-player-tempo {
-    flex: 1;
+    grid-column: 1 / -1;
   }
 
   .fretboard-player-buttons {
-    flex: 1;
-    justify-content: flex-end;
+    grid-column: 1 / -1;
   }
 
   .fretboard-player-buttons button {
-    padding: 0 11px;
+    flex: 1;
   }
 
-  .fretboard-player-visual {
-    padding: 10px;
+  .fretboard-speed-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
   }
 
-  .fretboard-svg {
-    min-width: 850px;
-  }
-
-  .fretboard-player-practice {
-    padding: 12px;
+  .fretboard-speed-button {
+    min-width: 0;
+    padding: 7px 5px;
   }
 
   .fretboard-practice-footer {
     align-items: flex-start;
-  }
-
-  .fretboard-practice-footer > span {
-    flex-basis: 100%;
-    line-height: 1.5;
-  }
-
-  .fretboard-speed-options {
-    gap: 6px;
-  }
-
-  .fretboard-speed-button {
-    flex: 1;
-    min-width: 55px;
-    padding: 0 7px;
-  }
-}
-
-/* =========================================
-   STAGE 3E - CHORD VISUALIZER
-========================================= */
-
-.fretboard-chord-panel {
-  margin-top: 17px;
-  padding: 17px;
-  border: 1px solid rgba(105, 201, 170, .2);
-  border-radius: 11px;
-  background:
-    radial-gradient(circle at 90% 0%, rgba(105, 201, 170, .07), transparent 40%),
-    #111a1c;
-}
-
-.fretboard-chord-panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: #69c9aa;
-}
-
-.fretboard-chord-panel-heading h4 {
-  margin: 5px 0 0;
-  color: #e8efeb;
-  font-size: 14px;
-}
-
-.fretboard-active-chord {
-  display: grid;
-  grid-template-columns: minmax(120px, .7fr) minmax(180px, 1fr);
-  align-items: center;
-  gap: 18px;
-  margin-top: 17px;
-  padding: 15px;
-  border: 1px solid rgba(105, 201, 170, .16);
-  border-radius: 10px;
-  background: rgba(105, 201, 170, .045);
-}
-
-.fretboard-active-chord-info {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.fretboard-active-chord-info > span {
-  color: #69c9aa;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.1px;
-}
-
-.fretboard-active-chord-info > strong {
-  color: #8de2c3;
-  font-size: 38px;
-  line-height: 1.1;
-}
-
-.fretboard-active-chord-info > small {
-  color: #91a29a;
-  font-size: 11px;
-}
-
-.fretboard-chord-diagram {
-  width: 100%;
-  max-width: 220px;
-  justify-self: center;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, .08);
-  border-radius: 9px;
-  background: #172124;
-}
-
-.fretboard-chord-diagram svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.fretboard-chord-diagram-caption {
-  display: flex;
-  justify-content: space-between;
-  color: #71847b;
-  font-size: 9px;
-}
-
-.fretboard-chord-no-diagram,
-.fretboard-chord-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 130px;
-  padding: 18px;
-  border: 1px dashed rgba(255, 255, 255, .13);
-  border-radius: 9px;
-  color: #819089;
-  text-align: center;
-}
-
-.fretboard-chord-no-diagram svg {
-  color: #69c9aa;
-}
-
-.fretboard-chord-no-diagram strong {
-  color: #dce8e1;
-  font-size: 12px;
-}
-
-.fretboard-chord-no-diagram span {
-  font-size: 10px;
-  line-height: 1.5;
-}
-
-.fretboard-chord-empty {
-  margin-top: 15px;
-  min-height: 65px;
-  font-size: 11px;
-}
-
-.fretboard-chord-progression {
-  margin-top: 17px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, .07);
-}
-
-.fretboard-chord-progression > span {
-  color: #69c9aa;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-
-.fretboard-chord-progression > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.fretboard-progression-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 65px;
-  padding: 9px 12px;
-  border: 1px solid rgba(255, 255, 255, .1);
-  border-radius: 8px;
-  background: #202a2d;
-  transition: .18s ease;
-}
-
-.fretboard-progression-item strong {
-  color: #dce8e1;
-  font-size: 15px;
-}
-
-.fretboard-progression-item small {
-  color: #819089;
-  font-size: 9px;
-}
-
-.fretboard-progression-item.active {
-  border-color: #69c9aa;
-  background: rgba(105, 201, 170, .14);
-  box-shadow: 0 0 12px rgba(105, 201, 170, .08);
-}
-
-.fretboard-progression-item.active strong {
-  color: #8de2c3;
-}
-
-@media (max-width: 650px) {
-  .fretboard-chord-panel {
-    padding: 12px;
+    flex-direction: column;
   }
 
   .fretboard-active-chord {
-    grid-template-columns: 1fr;
+    align-items: flex-start;
     gap: 12px;
-    padding: 12px;
-  }
-
-  .fretboard-active-chord-info {
-    align-items: center;
-    text-align: center;
   }
 
   .fretboard-active-chord-info > strong {
-    font-size: 32px;
+    font-size: 34px;
   }
 
   .fretboard-chord-diagram {
-    max-width: 200px;
+    width: 145px;
   }
 
   .fretboard-chord-progression > div {
@@ -824,8 +797,48 @@
   }
 
   .fretboard-progression-item {
-    min-width: 58px;
-    padding: 8px 10px;
+    min-width: 55px;
+    padding: 8px;
+  }
+
+  .fretboard-player-visual {
+    padding: 11px;
+  }
+
+  .fretboard-svg {
+    min-width: 760px;
+  }
+
+  .fretboard-player-string-legend {
+    gap: 8px;
+  }
+
+  .fretboard-note-marker-legend {
+    gap: 12px;
+    font-size: 11px;
+  }
+
+  .fretboard-timeline-heading {
+    flex-direction: column;
+    gap: 6px;
   }
 }
 
+@media (max-width: 380px) {
+  .fretboard-player-title {
+    align-items: flex-start;
+  }
+
+  .fretboard-player-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .fretboard-active-chord {
+    flex-direction: column;
+  }
+
+  .fretboard-chord-diagram {
+    align-self: center;
+  }
+}
