@@ -192,6 +192,9 @@ export default function SongDetail({ song, onBack }) {
 
   const isOwner = Boolean(user && song.owner_id === user.id)
 
+  // Player tersedia jika lagu memiliki chord atau tablature.
+  const hasPlayableData = chords.length > 0 || tabs.length > 0
+
   return (
     <div className="song-detail">
       <button className="song-detail-back" onClick={onBack}>
@@ -312,7 +315,7 @@ export default function SongDetail({ song, onBack }) {
         </div>
       ) : (
         <>
-          {tabs.length > 0 && (
+          {hasPlayableData && (
             <FretboardPlayer
               sections={sections}
               tabs={tabs}

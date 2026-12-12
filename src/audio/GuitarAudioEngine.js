@@ -84,6 +84,7 @@ export class GuitarAudioEngine {
     }
 
     this.context = new AudioContextClass();
+
     this.master = this.context.createGain();
     this.master.gain.value = 0.8;
     this.master.connect(this.context.destination);
@@ -91,9 +92,18 @@ export class GuitarAudioEngine {
     this.volume = 0.8;
     this.sampleCache = new Map();
     this.activeVoices = new Set();
+
+    // Nomor generasi untuk membatalkan pemuatan suara tertunda.
+    this.playbackGeneration = 0;
+
+    this.disposed = false;
   }
 
   async resume() {
+    if (this.disposed) {
+      throw new Error('Audio engine sudah dihentikan.');
+    }
+
     if (this.context.state === 'suspended') {
       await this.context.resume();
     }
@@ -102,7 +112,7 @@ export class GuitarAudioEngine {
   setVolume(value) {
     this.volume = Math.max(0, Math.min(1, value));
 
-    if (this.master) {
+    if (this.master && !this.disposed) {
       this.master.gain.setTargetAtTime(
         this.volume,
         this.context.currentTime,
@@ -151,6 +161,10 @@ export class GuitarAudioEngine {
   }
 
   async loadSample(filename) {
+    if (this.disposed) {
+      throw new Error('Audio engine sudah dihentikan.');
+    }
+
     if (this.sampleCache.has(filename)) {
       return this.sampleCache.get(filename);
     }
@@ -165,6 +179,10 @@ export class GuitarAudioEngine {
       }
 
       const data = await response.arrayBuffer();
+
+      if (this.disposed) {
+        throw new Error('Audio engine sudah dihentikan.');
+      }
 
       return await this.context.decodeAudioData(data);
     })();
@@ -184,7 +202,14 @@ export class GuitarAudioEngine {
     fret = 0,
     velocity = 0.75
   ) {
+    // Simpan generasi saat permintaan suara dimulai.
+    const requestGeneration = this.playbackGeneration;
+
     await this.resume();
+
+    if (requestGeneration !== this.playbackGeneration) {
+      return false;
+    }
 
     if (stringIndex < 0 || stringIndex > 5) {
       throw new Error('Nomor senar harus antara 0 sampai 5.');
@@ -204,6 +229,15 @@ export class GuitarAudioEngine {
     );
 
     const buffer = await this.loadSample(sample.filename);
+
+    // Jangan memainkan sampel yang sudah dibatalkan.
+    if (
+      requestGeneration !== this.playbackGeneration ||
+      this.disposed ||
+      this.context.state === 'closed'
+    ) {
+      return false;
+    }
 
     const source = this.context.createBufferSource();
     const voiceGain = this.context.createGain();
@@ -232,8 +266,13 @@ export class GuitarAudioEngine {
 
     source.onended = () => {
       this.activeVoices.delete(source);
-      source.disconnect();
-      voiceGain.disconnect();
+
+      try {
+        source.disconnect();
+        voiceGain.disconnect();
+      } catch {
+        // Node mungkin sudah terputus.
+      }
     };
 
     source.start();
@@ -242,6 +281,9 @@ export class GuitarAudioEngine {
   }
 
   stopAll() {
+    // Batalkan seluruh permintaan suara yang masih tertunda.
+    this.playbackGeneration += 1;
+
     for (const voice of this.activeVoices) {
       try {
         voice.stop();
@@ -254,7 +296,12 @@ export class GuitarAudioEngine {
   }
 
   dispose() {
+    if (this.disposed) return;
+
     this.stopAll();
+
+    this.disposed = true;
+
     this.master.disconnect();
 
     if (this.context.state !== 'closed') {
